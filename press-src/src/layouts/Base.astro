@@ -1,0 +1,55 @@
+---
+import { noindex } from "../config.js";
+
+interface Props { title: string; description: string; image?: string }
+const { title, description, image = "/og/default.jpg" } = Astro.props;
+const site = "https://soulnine.app";
+const canonical = site + Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!--
+      noindex while the press kit still shows [placeholder] markers.
+      The only switch is `noindex` in src/config.js. Set it to false to
+      remove this tag once the page is ready for search engines.
+    -->
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Soul Nine" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={site + image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={site + image} />
+    <meta name="theme-color" content="#061a22" />
+    <style is:global>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #061a22; color: #e8f6f6; font: 18px/1.65 Georgia, "Times New Roman", serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; }
+      h1 { font-size: 2.6rem; margin: 0 0 4px; font-weight: 500; letter-spacing: 0.02em; }
+      h2 { font-size: 1.5rem; margin: 56px 0 12px; font-weight: 500; border-top: 1px solid #1d4350; padding-top: 28px; }
+      p.tag { margin: 0 0 24px; color: #bfe8e0; font-size: 1.15rem; }
+      a { color: #bfe8e0; }
+      dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 8px 20px; margin: 0; }
+      dt { color: #8fb8b8; }
+      dd { margin: 0; }
+      ul { padding-left: 1.2em; }
+      .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+      .downloads a { border: 1px solid #1d4350; padding: 10px 16px; border-radius: 8px; text-decoration: none; }
+      .note { color: #8fb8b8; font-size: 0.95rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+      .grid img { width: 100%; height: auto; border-radius: 6px; }
+      @media (max-width: 560px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 10px; } }
+    </style>
+  </head>
+  <body>
+    <main><slot /></main>
+  </body>
+</html>

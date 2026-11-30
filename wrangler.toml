@@ -1,0 +1,13 @@
+# Jay: this name must be the Worker that already serves soulnine.app.
+# If the Cloudflare dashboard shows a different name, change `name` to match
+# before the first deploy. Do not create a second Worker.
+name = "soulnine-site"
+compatibility_date = "2026-11-30"
+
+# Static files only. There is no Worker script. `npm run build` writes the
+# quiz to ./dist and the press kit to ./dist/press. The quiz `_headers` file
+# is copied into ./dist so cache and security headers still apply.
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"

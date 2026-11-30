@@ -2,9 +2,9 @@
 // and preview images). Everything here is public (it ships to the browser).
 export default {
   // Your domain, with https:// and no trailing slash. Used for share links and link previews.
-  siteUrl: "https://soulnine.example",          // TODO: replace with your domain
+  siteUrl: "https://soulnine.app",
   // Text printed on the share cards (keep it short).
-  cardDomain: "soulnine.example",               // TODO: replace with your domain
+  cardDomain: "soulnine.app",
 
   // Steam store link. "utm_source=quiz" lets you see quiz traffic in Steam's UTM report.
   steamUrl: "https://store.steampowered.com/app/4060630/Soul_Nine/?utm_source=quiz&utm_medium=web&utm_campaign=personality_test",
