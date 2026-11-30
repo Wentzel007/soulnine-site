@@ -1,19 +1,27 @@
 {
-  "name": "soulnine-quiz",
+  "name": "soulnine-site",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
+  "type": "module",
+  "description": "Soul Nine quiz at / and the press kit at /press.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "workspaces": [
+    "press-src"
+  ],
   "scripts": {
     "serve": "node tools/serve.mjs",
     "check": "node tools/check.mjs",
-    "build": "node tools/build.mjs",
-    "screenshots": "node tools/screenshots.mjs"
+    "screenshots": "node tools/screenshots.mjs",
+    "build:quiz": "node tools/build.mjs",
+    "build:press": "npm run build --workspace=soulnine-presskit",
+    "build": "npm run build:quiz && node tools/assemble-dist.mjs && npm run build:press",
+    "deploy": "npm run build && npx wrangler deploy",
+    "dev:press": "npm run dev --workspace=soulnine-presskit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
-    "puppeteer-core": "^23.11.1"
-  },
-  "type": "module",
-  "private": true
+    "puppeteer-core": "^23.11.1",
+    "wrangler": "4.169.1"
+  }
 }

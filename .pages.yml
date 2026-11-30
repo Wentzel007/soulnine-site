@@ -1,0 +1,64 @@
+# Pages CMS (https://pagescms.org/docs). Editors sign in with GitHub.
+# Media and content paths are from the repository root. The Astro press kit
+# reads these same files: press-src/src/data/factsheet.json and
+# press-src/src/content/sections/*.md.
+#
+# Keys used here are the documented ones: media.input, media.output,
+# content type group | file | collection, path, format, fields, and view.
+# `format: json` and `format: yaml-frontmatter` are listed under File formats.
+# A field named `body` is the Markdown below the front matter, not a key.
+# https://pagescms.org/docs/configuration/
+# https://pagescms.org/docs/configuration/media/
+# https://pagescms.org/docs/configuration/content/
+# https://pagescms.org/docs/configuration/content/formats/
+# https://pagescms.org/docs/configuration/fields/
+
+media:
+  input: press-src/public/images
+  output: /press/images
+
+content:
+  - name: press-kit
+    label: Press kit
+    type: group
+    items:
+      - name: fact-sheet
+        label: Fact sheet
+        type: file
+        path: press-src/src/data/factsheet.json
+        format: json
+        fields:
+          - name: title
+            type: string
+            required: true
+          - name: tagline
+            type: string
+          - name: lines
+            label: Lines
+            type: object
+            list: true
+            fields:
+              - name: label
+                type: string
+                required: true
+              - name: value
+                type: string
+      - name: sections
+        label: Text sections
+        type: collection
+        path: press-src/src/content/sections
+        format: yaml-frontmatter
+        view:
+          fields: [title, order]
+          default:
+            sort: order
+            order: asc
+        fields:
+          - name: title
+            type: string
+            required: true
+          - name: order
+            type: number
+            required: true
+          - name: body
+            type: rich-text

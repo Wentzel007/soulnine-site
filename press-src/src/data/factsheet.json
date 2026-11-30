@@ -1,0 +1,24 @@
+{
+  "title": "Soul Nine",
+  "tagline": "An atmospheric personality test",
+  "lines": [
+    { "label": "Game", "value": "Soul Nine (current main experience: Soul Nine: The Nine Thresholds)" },
+    { "label": "Developer", "value": "Dr Jay, South Africa" },
+    { "label": "Publisher", "value": "LuminaryFS [confirm]" },
+    { "label": "Original release", "value": "17 October 2025" },
+    { "label": "The Nine Thresholds (Major Update)", "value": "Tuesday 8 December 2026, free for existing owners" },
+    { "label": "Platforms", "value": "Windows and macOS, on Steam" },
+    { "label": "Price", "value": "[price]" },
+    { "label": "Launch discount", "value": "25% off from 8 to 15 December 2026 [confirm once scheduled in Steamworks]" },
+    { "label": "Genre", "value": "Atmospheric personality test, first-person exploration" },
+    { "label": "Players", "value": "Single-player" },
+    { "label": "Length", "value": "About 45 minutes for The Nine Thresholds. The Island Retreat: [length]" },
+    { "label": "Languages", "value": "English" },
+    { "label": "Engine", "value": "Unity" },
+    { "label": "Website", "value": "https://soulnine.app" },
+    { "label": "Steam", "value": "https://store.steampowered.com/app/4060630" },
+    { "label": "Free web quiz", "value": "https://soulnine.app (10 questions)" },
+    { "label": "Press contact", "value": "press@soulnine.app [to be created]" },
+    { "label": "Social", "value": "X: [handle]" }
+  ]
+}

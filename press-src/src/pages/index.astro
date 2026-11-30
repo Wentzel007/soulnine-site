@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import factsheet from "../data/factsheet.json";
+
+const base = import.meta.env.BASE_URL; // "/press/"
+const sections = (await getCollection("sections")).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(sections.map(async (s) => ({ entry: s, ...(await render(s)) })));
+
+// Trailer: paste the YouTube video id here once it is uploaded (leave "" to hide the embed).
+const youtubeId = "";
+---
+<Base
+  title="Soul Nine press kit"
+  description="Press kit for Soul Nine, an atmospheric personality test for Windows and Mac. Fact sheet, descriptions, trailer, screenshots, logos and press keys."
+>
+  <h1>Soul Nine</h1>
+  <p class="tag">Press kit. {factsheet.tagline}.</p>
+  <p class="downloads">
+    <a href={`${base}downloads/soulnine-press-kit.zip`}>Download everything (zip)</a>
+    <a href="https://store.steampowered.com/app/4060630">Steam page</a>
+    <a href="https://soulnine.app">Free web quiz</a>
+  </p>
+
+  <h2>Fact sheet</h2>
+  <dl>
+    {factsheet.lines.map(({ label, value }) => (<><dt>{label}</dt><dd>{value}</dd></>))}
+  </dl>
+
+  {rendered.filter((r) => ["01", "02", "03"].some((p) => r.entry.id.startsWith(p))).map(({ entry, Content }) => (
+    <>
+      <h2>{entry.data.title}</h2>
+      <Content />
+    </>
+  ))}
+
+  <h2>Trailer</h2>
+  {youtubeId
+    ? <p><iframe width="100%" height="420" src={`https://www.youtube-nocookie.com/embed/${youtubeId}`} title="Soul Nine trailer" allowfullscreen loading="lazy"></iframe></p>
+    : <p class="note">[Trailer: add the YouTube id in src/pages/index.astro]</p>}
+  <p><a href={`${base}downloads/soulnine-trailer.mp4`}>Download the trailer (MP4, 1080p) [add file]</a></p>
+
+  <h2>Screenshots and GIFs</h2>
+  <p class="note">[Add 6 to 8 screenshots (1920 x 1080) to src/assets/screenshots and 3 GIFs to public/downloads. The page code for the image grid is in the README.]</p>
+  <p><a href={`${base}downloads/soulnine-screenshots.zip`}>Download all screenshots (zip) [add file]</a></p>
+
+  <h2>Logos and key art</h2>
+  <p class="note">[Add light, dark and transparent logos to public/logos, plus the main menu key art (arches over the moonlit pool).]</p>
+  <p><a href={`${base}downloads/soulnine-logos.zip`}>Download logos (zip) [add file]</a></p>
+
+  {rendered.filter((r) => !["01", "02", "03"].some((p) => r.entry.id.startsWith(p))).map(({ entry, Content }) => (
+    <>
+      <h2>{entry.data.title}</h2>
+      <Content />
+    </>
+  ))}
+
+  <h2>Contact</h2>
+  <p>press@soulnine.app [to be created]</p>
+</Base>
