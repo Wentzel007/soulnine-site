@@ -1,6 +1,6 @@
 # Soul Nine
 
-The public site for Soul Nine.
+The public site for Soul Nine
 
 - `/` is the personality quiz (plain HTML, CSS and JavaScript).
 - `/press/` is the press kit, an Astro page in `press-src/`.
