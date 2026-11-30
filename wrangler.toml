@@ -1,7 +1,7 @@
-# Jay: this name must be the Worker that already serves soulnine.app.
-# If the Cloudflare dashboard shows a different name, change `name` to match
-# before the first deploy. Do not create a second Worker.
-name = "soulnine-site"
+# Existing Worker that already serves soulnine.app. The custom domain is
+# attached in the Cloudflare dashboard. This file has no [[routes]] and no
+# custom_domain entry, so a deploy does not move or detach soulnine.app.
+name = "personality-test"
 compatibility_date = "2026-11-30"
 
 # Static files only. There is no Worker script. `npm run build` writes the

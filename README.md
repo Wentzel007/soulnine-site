@@ -15,7 +15,7 @@ Both are built into `dist/` and served by one Cloudflare Worker as static assets
 | `_headers` | Cache and security headers. Copied into `dist/` on build |
 | `press-src/` | Astro press kit (Astro 7.4.13). Builds to `dist/press/` |
 | `.pages.yml` | Pages CMS config for the press kit |
-| `wrangler.toml` | Worker name and static assets |
+| `wrangler.toml` | Worker `personality-test` and static assets. No routes; the custom domain stays in the dashboard |
 
 ## Local build
 
@@ -85,14 +85,14 @@ Search `press-src` for `[` to find every placeholder. Leave them in place until 
 
 ## Deploy on Cloudflare (for Jay)
 
-`soulnine.app` is already a Cloudflare Worker. This repository does not create a new one. The name in `wrangler.toml` is `soulnine-site`. **That name has to be the Worker that already serves soulnine.app.** If the dashboard shows a different name, change `name` in `wrangler.toml` to match before the first deploy from this repo. Do not add a second Worker and do not move the domain onto a new project.
+`soulnine.app` is already attached to the Cloudflare Worker **`personality-test`**. `wrangler.toml` uses that same name, so a deploy updates that Worker. It does not create a second one. The file has no `routes` and no `custom_domain` entry. The custom domain stays where it is, managed in the dashboard. Do not add a route for `soulnine.app` in the config, and do not move the domain onto another Worker.
 
 This matches the wedding site: one Worker, Workers Builds, deploy command `npm run deploy`, and an `[assets] directory` for the built files. The wedding site's directory is `./site/dist`. This site's directory is `./dist`.
 
 Connect the existing Worker to this repository:
 
 1. Open [dash.cloudflare.com](https://dash.cloudflare.com/) and sign in the way you already do.
-2. Open **Workers & Pages**, then the Worker that serves `soulnine.app`.
+2. Open **Workers & Pages**, then the Worker **personality-test** (the one with the custom domain `soulnine.app`).
 3. Open **Settings**, then **Build**.
 4. Connect the GitHub repository **Wentzel007/soulnine-site**. Production branch: **main**.
 5. Use one of these two setups. Do not set both a build command and a deploy command that also builds.
@@ -106,7 +106,7 @@ Connect the existing Worker to this repository:
 
 The quiz `_headers` file is copied into `dist/` on every build, so the cache rules for `/assets/*` and `/og/*`, and the security headers, still apply on the Worker.
 
-The custom domain stays on the existing Worker. You do not add `soulnine.app` again if it is already attached. After the first green deployment, open `https://soulnine.app/` (the quiz) and `https://soulnine.app/press/` (the press kit).
+Leave **Domains & Routes** as they are. `soulnine.app` is already on **personality-test**, and this repository does not declare it. After the first green deployment, open `https://soulnine.app/` (the quiz) and `https://soulnine.app/press/` (the press kit).
 
 You are done when a push to `main` shows a green build, the quiz loads, and `/press/` shows the press kit.
 
