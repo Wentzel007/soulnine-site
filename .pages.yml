@@ -1,7 +1,7 @@
 # Pages CMS (https://pagescms.org/docs). Editors sign in with GitHub.
 # Media and content paths are from the repository root. The Astro press kit
-# reads these same files: press-src/src/data/factsheet.json and
-# press-src/src/content/sections/*.md.
+# reads press-src/src/data/factsheet.json and press-src/src/content/sections/*.md.
+# The support page reads press-src/src/data/support.json.
 #
 # Keys used here are the documented ones: media.input, media.output,
 # content type group | file | collection, path, format, fields, and view.
@@ -62,3 +62,111 @@ content:
             required: true
           - name: body
             type: rich-text
+
+  - name: support
+    label: Player support
+    type: file
+    path: press-src/src/data/support.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: title
+        label: Page heading
+        type: string
+        required: true
+        description: The large heading on the page.
+      - name: metaTitle
+        label: Browser title
+        type: string
+        required: true
+        description: The title in the browser tab and in link previews.
+      - name: description
+        label: Description
+        type: text
+        required: true
+        description: The summary search engines and link previews use.
+      - name: intro
+        label: Intro line
+        type: string
+        description: The line under the heading. Leave blank to hide it.
+      - name: headings
+        label: Section headings
+        type: object
+        fields:
+          - name: contact
+            type: string
+            required: true
+          - name: faq
+            label: FAQ
+            type: string
+            required: true
+          - name: issues
+            label: Known issues
+            type: string
+            required: true
+      - name: contact
+        label: Contact
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+            required: true
+          - name: note
+            label: Note
+            type: text
+            description: Shown under the email address. Ask players for their platform and what happened.
+      - name: faq
+        label: FAQ
+        type: object
+        description: Add, edit, remove, or reorder questions. Use the editor link button for links.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{question}"
+        fields:
+          - name: question
+            type: string
+            required: true
+          - name: answer
+            type: rich-text
+            required: true
+            options:
+              media: false
+      - name: knownIssues
+        label: Known issues
+        type: object
+        description: Leave this empty to show the empty-list message. Add an item to replace that message.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            type: string
+            required: true
+          - name: description
+            type: text
+          - name: fixed
+            label: Fixed
+            type: boolean
+            default: false
+            description: Turn on to keep a resolved issue on the page with a Fixed label.
+      - name: emptyIssues
+        label: Empty known-issues message
+        type: string
+        description: Shown only when Known issues has no items.
+      - name: links
+        label: Footer links
+        type: object
+        list: true
+        fields:
+          - name: label
+            type: string
+            required: true
+          - name: href
+            label: Link
+            type: string
+            required: true
+            description: A full https link, a mailto link, or a site path such as /press/.

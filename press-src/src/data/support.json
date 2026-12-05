@@ -1,0 +1,48 @@
+{
+  "title": "Support",
+  "metaTitle": "Support · Soul Nine",
+  "description": "Support for Soul Nine, the atmospheric personality test on Steam for Mac and Windows. Contact, saving, refunds, and the free quiz.",
+  "intro": "Player support for Soul Nine on Mac and Windows.",
+  "headings": {
+    "contact": "Contact",
+    "faq": "FAQ",
+    "issues": "Known issues"
+  },
+  "contact": {
+    "email": "support@soulnine.app",
+    "note": "Please include your platform (Mac or Windows) and what happened."
+  },
+  "faq": [
+    {
+      "question": "How does saving work?",
+      "answer": "Your progress and your results are saved automatically. If you load the game partway through a room, that room starts again from the beginning. Results you have already been given are kept."
+    },
+    {
+      "question": "How do I retake the test or start fresh?",
+      "answer": "Start a new game from the main menu."
+    },
+    {
+      "question": "Which platforms are supported?",
+      "answer": "Soul Nine is on Mac and Windows, through Steam. System requirements are on the [Steam store page](https://store.steampowered.com/app/4060630)."
+    },
+    {
+      "question": "Is the result a diagnosis?",
+      "answer": "No. Soul Nine is a reflective personality experience based on the Enneagram, not a clinical tool."
+    },
+    {
+      "question": "How do refunds work?",
+      "answer": "Refunds are handled by Steam. The steps are on [Steam Support](https://help.steampowered.com)."
+    },
+    {
+      "question": "Where can I take the free quiz?",
+      "answer": "The free quiz is at [soulnine.app](https://soulnine.app)."
+    }
+  ],
+  "knownIssues": [],
+  "emptyIssues": "No known issues right now.",
+  "links": [
+    { "label": "Steam store page", "href": "https://store.steampowered.com/app/4060630" },
+    { "label": "Free quiz", "href": "https://soulnine.app/" },
+    { "label": "Press", "href": "/press/" }
+  ]
+}

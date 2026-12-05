@@ -1,5 +1,6 @@
 // Copies the quiz (and its `_headers` file) into ./dist.
 // The press kit build runs after this and writes ./dist/press.
+// The support page build then writes ./dist/support.
 import { copyFile, cp, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
