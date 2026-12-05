@@ -1,0 +1,68 @@
+---
+import Base from "../../src/layouts/Base.astro";
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+// false on purpose: Base defaults to the press kit noindex switch.
+---
+<Base title={title} description={description} noindex={false}>
+  <slot />
+</Base>
+<style is:global>
+  body { overflow-wrap: break-word; }
+  .mast { margin: 0 0 2px; }
+  .logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    color: #e8f6f6;
+    text-decoration: none;
+  }
+  .logo-link svg {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid #1d4350;
+    flex: none;
+    display: block;
+  }
+  .brand {
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .mast h1 { margin: 0; }
+  h3 { font-size: 1.2rem; font-weight: 500; line-height: 1.3; margin: 1.25rem 0 0.35rem; }
+  .faq section:first-child h3 { margin-top: 0.15rem; }
+  .faq :where(p, ul, ol) { margin: 0.35rem 0 0.75rem; }
+  .issues { list-style: none; padding: 0; margin: 0; }
+  .issues li + li { margin-top: 1.25rem; }
+  .issues h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
+  .issues p { margin: 0.2rem 0 0; }
+  .flag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid #1d4350;
+    border-radius: 999px;
+    color: #8fb8b8;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 0.15em;
+    white-space: nowrap;
+  }
+  .keep-breaks { white-space: pre-wrap; }
+  .foot { margin-top: 56px; border-top: 1px solid #1d4350; padding-top: 28px; }
+  .foot .downloads { margin: 0; }
+  @media (hover: hover) {
+    .logo-link:hover { color: #bfe8e0; }
+  }
+  @media (max-width: 560px) {
+    .logo-link { gap: 10px; }
+    .logo-link svg { width: 44px; height: 44px; }
+    .brand { letter-spacing: 0.12em; font-size: 1.05rem; }
+  }
+</style>

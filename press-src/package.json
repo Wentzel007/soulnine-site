@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "build:support": "astro build --config astro.support.config.mjs",
+    "dev:support": "astro dev --config astro.support.config.mjs",
+    "preview": "astro preview",
+    "test": "node --test support/lib/markdown.test.js"
   },
   "dependencies": {
     "astro": "7.4.13"

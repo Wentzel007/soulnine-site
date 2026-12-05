@@ -1,0 +1,89 @@
+---
+import Support from "../layouts/Support.astro";
+import content from "../../src/data/support.json";
+import logoFile from "../../../assets/icon.svg?raw";
+import { renderMarkdown, safeUrl } from "../lib/markdown.js";
+
+// The mark is the site icon (assets/icon.svg), inlined so the header does not
+// depend on a second request. Vite resolves this from the source file.
+const logo = logoFile.replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
+
+function required(value, label) {
+  const text = String(value ?? "").trim();
+  if (!text) throw new Error(`press-src/src/data/support.json is missing ${label}`);
+  return text;
+}
+
+const title = required(content.title, "title");
+const metaTitle = required(content.metaTitle, "metaTitle");
+const description = required(content.description, "description");
+const intro = String(content.intro ?? "").trim();
+const headings = {
+  contact: required(content.headings?.contact, "headings.contact"),
+  faq: required(content.headings?.faq, "headings.faq"),
+  issues: required(content.headings?.issues, "headings.issues"),
+};
+const emailAddress = required(content.contact?.email, "contact.email").replace(/^mailto:/i, "");
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+  throw new Error("press-src/src/data/support.json contact.email must be an email address");
+}
+const emailHref = `mailto:${emailAddress}`;
+const note = String(content.contact?.note ?? "").trim();
+const faq = (Array.isArray(content.faq) ? content.faq : []).filter((item) => item && String(item.question ?? "").trim());
+const issues = (Array.isArray(content.knownIssues) ? content.knownIssues : []).filter((item) => item && String(item.title ?? "").trim());
+const emptyIssues = String(content.emptyIssues ?? "").trim() || "No known issues right now.";
+const links = (Array.isArray(content.links) ? content.links : []).filter((item) => item && String(item.label ?? "").trim() && String(item.href ?? "").trim());
+if (!links.length) throw new Error("press-src/src/data/support.json needs at least one footer link");
+for (const link of links) {
+  if (!safeUrl(link.href)) {
+    throw new Error(`Footer link "${link.label}" must be https:, mailto:, or a path starting with /.`);
+  }
+}
+---
+<Support title={metaTitle} description={description}>
+  <header class="mast">
+    <a class="logo-link" href="https://soulnine.app/">
+      <Fragment set:html={logo} />
+      <span class="brand">Soul Nine</span>
+    </a>
+    <h1>{title}</h1>
+  </header>
+  {intro && <p class="tag">{intro}</p>}
+
+  <h2>{headings.contact}</h2>
+  <p class="downloads"><a href={emailHref}>{emailAddress}</a></p>
+  {note && <p class="keep-breaks">{note}</p>}
+
+  <h2>{headings.faq}</h2>
+  <div class="faq">
+    {faq.map((item) => (
+      <section>
+        <h3>{item.question}</h3>
+        <div set:html={renderMarkdown(item.answer)} />
+      </section>
+    ))}
+  </div>
+
+  <h2>{headings.issues}</h2>
+  {issues.length === 0 ? (
+    <p class="note">{emptyIssues}</p>
+  ) : (
+    <ul class="issues">
+      {issues.map((item) => (
+        <li>
+          <h3>
+            {item.title}
+            {item.fixed === true && <span class="flag">Fixed</span>}
+          </h3>
+          {item.description && <p class="keep-breaks">{item.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <footer class="foot">
+    <nav class="downloads" aria-label="Related pages">
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+    </nav>
+  </footer>
+</Support>
