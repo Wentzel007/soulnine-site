@@ -6,6 +6,7 @@ Do this in the Cloudflare dashboard. No terminal, no card, no Paystack, and no e
 2. **Worker.** Workers & Pages → Create → Import a repository → `Wentzel007/soulnine-site`.
    - Name: `soulnine-site`
    - Production branch: `cursor/paid-app-v1-07b3`
+     This is the setting that chooses the command. That branch runs Deploy (`npm run deploy`). Every other branch runs Preview (`npx wrangler preview`). Either way, the first visit creates any missing database tables.
    - Root directory: `app`
    - Build command: `npm run build`
    - Deploy command: `npm run deploy`

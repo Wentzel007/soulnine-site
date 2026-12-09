@@ -14,23 +14,30 @@ function statements(sql) {
     .filter(Boolean);
 }
 
-export async function ensureSchema(d1, { applyIfMissing = false } = {}) {
+async function applyScript(d1, sql) {
+  const list = statements(sql);
+  const body = list.join(";\n");
+  // One exec call, so a cold start stays inside the free plan's subrequest limit.
+  // The statements are CREATE IF NOT EXISTS and INSERT OR IGNORE, so the deploy
+  // command can apply the same files afterwards without harm.
+  if (typeof d1.exec === "function") {
+    try {
+      await d1.exec(body);
+      return;
+    } catch { /* some local drivers reject a multi-statement exec */ }
+  }
+  for (const statement of list) await d1.prepare(statement).run();
+}
+
+export async function ensureSchema(d1) {
   if (ready) return;
   const row = await d1.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'").first();
   if (row) {
     ready = true;
     return;
   }
-  // Deploy applies the migrations. Doing that work inside a request would
-  // spend the free plan's CPU and subrequest budget on every cold start.
-  if (!applyIfMissing) {
-    const err = new Error("DATABASE_NOT_READY");
-    err.code = "DATABASE_NOT_READY";
-    throw err;
-  }
-  for (const statement of [...statements(initSql), ...statements(seedSql)]) {
-    await d1.prepare(statement).run();
-  }
+  await applyScript(d1, initSql);
+  await applyScript(d1, seedSql);
   ready = true;
 }
 
