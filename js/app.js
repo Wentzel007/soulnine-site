@@ -103,6 +103,7 @@ function renderResult() {
   const pct = cfg.typeShare && cfg.typeShare.enabled ? cfg.typeShare.percentByType[r.core] : null;
   $("r-share").hidden = pct == null;
   if (pct != null) $("r-share").textContent = `${pct}% of people who took the test share your light.`;
+  setupLightCodes();
   const mix = $("r-mix"); mix.innerHTML = "";
   [1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => r.percent[b] - r.percent[a]).forEach(t => {
     const li = document.createElement("li");
@@ -190,7 +191,10 @@ async function setupLightCodes() {
   if (!endpoint) return;
   let info = null;
   try {
-    const res = await fetch(endpoint, { headers: { Accept: "application/json" } });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(endpoint, { headers: { Accept: "application/json" }, signal: controller.signal });
+    clearTimeout(timer);
     info = await res.json();
   } catch (e) { return; }
   if (!info || !info.enabled) return;
@@ -266,7 +270,6 @@ function init() {
   $("compare-friend").addEventListener("click", () => shareLink(true));
   $("see-pair").addEventListener("click", showPair);
   $("p-back").addEventListener("click", () => show("result", "r-name"));
-  setupLightCodes();
   document.addEventListener("keydown", e => {
     if (current !== $("question") || !/^[1-4]$/.test(e.key)) return;
     const b = $("options").children[+e.key - 1]; if (b && !b.disabled) b.click();
