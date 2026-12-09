@@ -1,5 +1,7 @@
 # Preview for Jay
 
+The dashboard Worker is named soulnine-site.
+
 Do this in the Cloudflare dashboard. No terminal, no card, no Paystack, and no email service.
 
 1. **D1.** The database `soulnine-app` is already created, and its id is already in `app/wrangler.toml`. Do not change that line.
