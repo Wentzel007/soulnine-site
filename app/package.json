@@ -1,0 +1,29 @@
+{
+  "name": "soulnine-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Soul Nine members area, checkout, paid test and admin. Deploys separately from the public quiz.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4323",
+    "prebuild": "node -e \"import('node:fs').then(fs => fs.rmSync('wrangler.json', { force: true }))\"",
+    "build": "astro build",
+    "postbuild": "node scripts/write-ci-wrangler.mjs",
+    "preview": "astro preview --host 127.0.0.1 --port 4323",
+    "test": "node --test test/*.test.js",
+    "migrate:local": "wrangler d1 migrations apply soulnine-app --local",
+    "deploy": "wrangler d1 migrations apply soulnine-app --remote && wrangler deploy --config dist/server/wrangler.json",
+    "preview:worker": "wrangler preview --config dist/server/wrangler.json",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.10",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}

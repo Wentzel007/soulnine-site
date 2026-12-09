@@ -1,0 +1,60 @@
+---
+import Shell from "../../components/Shell.astro";
+import { zar, whenSA } from "../../lib/format.js";
+import { appBase } from "../../server/http.js";
+
+const db = Astro.locals.db;
+const user = Astro.locals.user;
+const rule = await db.first("SELECT * FROM reward_rules WHERE reward_key = 'gift_r50'");
+const slots = Number(rule?.gift_slots || 5);
+const codes = await db.all(
+  "SELECT * FROM codes WHERE buyer_user_id = ? AND kind = 'reward_gift' ORDER BY slot_no",
+  user.id,
+);
+const bySlot = Object.fromEntries(codes.map((code) => [code.slot_no, code]));
+const done = await db.first("SELECT COUNT(*) AS n FROM test_attempts WHERE user_id = ? AND status = 'completed'", user.id);
+const ready = Number(done?.n || 0) > 0;
+const appUrl = appBase(Astro.locals.env, Astro.request);
+const csrf = Astro.locals.session.csrf_token;
+---
+<Shell title="Your gift codes · Soul Nine" active="gifts" noindex>
+  <p class="eyebrow">Light Codes</p>
+  <h1>Your gift codes</h1>
+  <p>Five gifts, each {rule ? zar(rule.discount_value) : "R50"} off for one friend. A code lasts 30 days from the moment you create it. If it expires unused, that slot is gone.</p>
+  {!Number(rule?.enabled) && <p class="banner">Gift codes are turned off at the moment. Codes you already made still work until they expire.</p>}
+  {!ready && <p>Finish the in-depth test and these slots will open.</p>}
+  <div class="stack">
+    {Array.from({ length: slots }, (_, i) => i + 1).map((slot) => {
+      const code = bySlot[slot];
+      const share = code
+        ? `A gift from me: ${zar(code.value_zar_cents)} off the Soul Nine in-depth test. Code ${code.code}, valid until ${whenSA(code.expires_at)}. ${appUrl}/buy/soul-nine-journey`
+        : "";
+      return (
+        <article class="card">
+          <h2>Gift {slot}</h2>
+          {!code && ready && Number(rule?.enabled) && (
+            <form method="post" action="/act/member">
+              <input type="hidden" name="csrf" value={csrf}>
+              <input type="hidden" name="action" value="gift">
+              <input type="hidden" name="slot" value={String(slot)}>
+              <button class="btn primary" type="submit">Generate code</button>
+            </form>
+          )}
+          {!code && (!ready || !Number(rule?.enabled)) && <p class="fine">Empty.</p>}
+          {code && (
+            <>
+              <p class="price">{code.code}</p>
+              <p>Expires {whenSA(code.expires_at)}. {code.status === "used" ? "Used." : code.expires_at < new Date().toISOString() ? "Expired. This slot does not come back." : "Not used yet."}</p>
+              <div class="actions">
+                <button class="btn small" type="button" data-copy={code.code}>Copy</button>
+                <a class="btn small" href={`https://wa.me/?text=${encodeURIComponent(share)}`}>WhatsApp</a>
+                <a class="btn small" href={`mailto:?subject=${encodeURIComponent("A Soul Nine gift code")}&body=${encodeURIComponent(share)}`}>Email</a>
+              </div>
+            </>
+          )}
+        </article>
+      );
+    })}
+  </div>
+  <p class="fine">Anyone can use a gift code, including you. You are not told when a friend buys, and you do not receive a further reward.</p>
+</Shell>

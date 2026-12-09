@@ -1,0 +1,29 @@
+---
+import Shell from "../../components/Shell.astro";
+import { zar } from "../../lib/format.js";
+import { DISCLAIMER_SHORT } from "../../data/disclaimer.js";
+
+const course = await Astro.locals.db.first("SELECT * FROM courses WHERE slug = ? AND status = 'published'", Astro.params.slug);
+if (!course) return new Response("Page not found", { status: 404 });
+const lessons = await Astro.locals.db.all(
+  "SELECT title FROM lessons WHERE course_id = ? AND status = 'published' ORDER BY position",
+  course.id,
+);
+const product = await Astro.locals.db.first(
+  `SELECT p.* FROM products p
+   JOIN product_items i ON i.product_id = p.id AND i.item_type = 'course' AND i.item_id = ?
+   WHERE p.status = 'live' ORDER BY p.price_zar_cents DESC LIMIT 1`,
+  course.id,
+);
+---
+<Shell title={`${course.title} · Soul Nine`} description={course.summary}>
+  <p class="eyebrow">Course</p>
+  <h1>{course.title}</h1>
+  <p class="lead">{course.summary}</p>
+  {product && <p class="price">{product.price_zar_cents > 0 ? zar(product.price_zar_cents) : "Free"} <span>{product.usd_label}</span></p>}
+  <ol class="card">
+    {lessons.map((lesson) => <li>{lesson.title}</li>)}
+  </ol>
+  {product && <p><a class="btn primary" href={`/buy/${product.slug}`}>Buy</a></p>}
+  <p class="fine">{DISCLAIMER_SHORT}</p>
+</Shell>

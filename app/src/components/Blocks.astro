@@ -1,0 +1,50 @@
+---
+import { TYPES } from "../data/types.js";
+import { renderMarkdown } from "../lib/markdown.js";
+import { parseData, youtubeId } from "../server/access.js";
+
+const { blocks = [], result = null, files = {}, csrf = "" } = Astro.props;
+
+function film(id) {
+  const youtube = youtubeId(id);
+  if (!youtube) return null;
+  return youtube;
+}
+---
+<div class="stack">
+  {blocks.map((block) => {
+    const data = parseData(block.data);
+    if (block.type === "richtext") {
+      return <div class="prose" set:html={renderMarkdown(data.markdown || "")} />;
+    }
+    if (block.type === "callout") {
+      return <aside class={`callout ${data.tone === "warning" ? "warning" : ""}`}>{data.text}</aside>;
+    }
+    if (block.type === "image") {
+      const file = files[data.fileId];
+      if (!file) return <p class="fine">Image coming soon.</p>;
+      return <figure class="card"><img class="cover" src={`/media/${file.id}`} alt={data.alt || ""}>{data.caption && <figcaption class="fine">{data.caption}</figcaption>}</figure>;
+    }
+    if (block.type === "video") {
+      const id = film(data.youtubeId);
+      if (!id) return <aside class="callout">Coming soon. {data.caption || "This film is not uploaded yet."}</aside>;
+      return <div><div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={data.caption || "Film"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>{data.caption && <p class="fine">{data.caption}</p>}</div>;
+    }
+    if (block.type === "file") {
+      const file = files[data.fileId];
+      if (!file || !file.ready) return <aside class="callout">Coming soon. {data.label || "This download is not ready yet."}</aside>;
+      return <form class="card" method="post" action="/act/member"><input type="hidden" name="csrf" value={csrf}><input type="hidden" name="action" value="download"><input type="hidden" name="file" value={file.id}><p>{data.label || file.filename}</p><button class="btn primary" type="submit">Download</button></form>;
+    }
+    if (block.type === "test") {
+      return <p><a class="btn primary" href="/me/test">{data.label || "Start the test"}</a></p>;
+    }
+    if (block.type === "type_video") {
+      if (!result) return <aside class="callout">Take the in-depth test and your film will sit here. <a href="/me/test">Go to the test</a></aside>;
+      const id = film(data.videos?.[String(result.core_type)] || data.fallback);
+      const name = TYPES[result.core_type]?.name || "Your light";
+      if (!id) return <aside class="callout">Coming soon. The film for {name} is not here yet. Everything else still works.</aside>;
+      return <div><div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={name} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><p class="fine">{name}</p></div>;
+    }
+    return <p class="fine">Unsupported block.</p>;
+  })}
+</div>

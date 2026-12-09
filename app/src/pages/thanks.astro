@@ -1,0 +1,43 @@
+---
+import Shell from "../components/Shell.astro";
+const ref = Astro.url.searchParams.get("ref") || "";
+const purchase = /^[-A-Za-z0-9_]+$/.test(ref)
+  ? await Astro.locals.db.first("SELECT * FROM purchases WHERE paystack_reference = ?", ref)
+  : null;
+let devLink = "";
+if (purchase && String(Astro.locals.env.ALLOW_DEV_EMAIL_CODES || "") === "1") {
+  const mail = await Astro.locals.db.first(
+    "SELECT body FROM email_log WHERE to_email = ? ORDER BY created_at DESC LIMIT 1",
+    purchase.email,
+  );
+  const match = mail?.body?.match(/https?:\/\/\S+/);
+  devLink = match ? match[0] : "";
+}
+---
+<Shell title="Thank you · Soul Nine" noindex>
+  <p class="eyebrow">Payment</p>
+  <h1>Check your email</h1>
+  <p class="lead" id="thanks-line">
+    {purchase?.status === "paid"
+      ? "Your Journey is open. The email has a link to set your password, or to sign in."
+      : "We are waiting for the payment to be confirmed. This page will update, and the email follows."}
+  </p>
+  <p class="fine">Paystack also sends its own receipt. This is a receipt, not a VAT invoice.</p>
+  {devLink && <p class="card fine">Local email is not connected. Open this link: <a href={devLink}>{devLink}</a></p>}
+  {ref && <script is:inline define:vars={{ ref }}>
+    const line = document.getElementById("thanks-line");
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries += 1;
+      const res = await fetch(`/api/purchase-status?ref=${encodeURIComponent(ref)}`);
+      const body = await res.json().catch(() => ({}));
+      if (body.status === "paid") {
+        line.textContent = "Your Journey is open. The email has a link to set your password, or to sign in.";
+        clearInterval(timer);
+      } else if (tries > 15) {
+        line.textContent = "The payment is still being confirmed. Check your email in a few minutes. If nothing arrives, write to support.";
+        clearInterval(timer);
+      }
+    }, 2000);
+  </script>}
+</Shell>

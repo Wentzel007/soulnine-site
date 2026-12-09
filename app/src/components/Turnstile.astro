@@ -1,0 +1,10 @@
+---
+const key = Astro.locals.env?.TURNSTILE_SITE_KEY || "";
+const on = key && !key.includes("replace");
+---
+{on && (
+  <>
+    <div class="cf-turnstile" data-sitekey={key}></div>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </>
+)}

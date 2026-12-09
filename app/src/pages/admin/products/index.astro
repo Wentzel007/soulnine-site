@@ -1,0 +1,35 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+import { zar } from "../../../lib/format.js";
+const products = await Astro.locals.db.all("SELECT * FROM products ORDER BY name");
+const csrf = Astro.locals.session.csrf_token;
+---
+<AdminShell title="Products · Soul Nine" active="products">
+  <h1>Products</h1>
+  <div class="stack">
+    {products.map((product) => (
+      <a class="card" href={`/admin/products/${product.id}`}>
+        <h2>{product.name}</h2>
+        <p>{zar(product.price_zar_cents)} · {product.status}</p>
+      </a>
+    ))}
+  </div>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="save-product">
+    <h2>New product</h2>
+    <label for="name">Name</label>
+    <input id="name" name="name" required>
+    <label for="price">Price in rand</label>
+    <input id="price" name="price" inputmode="decimal" required>
+    <label for="usd">Dollar label</label>
+    <input id="usd" name="usd" placeholder="about $12">
+    <label for="summary">Summary</label>
+    <textarea id="summary" name="summary"></textarea>
+    <label for="kind">Kind</label>
+    <select id="kind" name="kind"><option value="course">Course</option><option value="bundle">Bundle</option><option value="journey">Journey</option></select>
+    <label for="status">Status</label>
+    <select id="status" name="status"><option value="hidden">Hidden</option><option value="live">Live</option></select>
+    <button class="btn primary" type="submit">Create product</button>
+  </form>
+</AdminShell>

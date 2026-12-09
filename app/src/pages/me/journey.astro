@@ -1,0 +1,56 @@
+---
+import Shell from "../../components/Shell.astro";
+import { DISCLAIMER } from "../../data/disclaimer.js";
+import { TYPES } from "../../data/types.js";
+import { whenSA } from "../../lib/format.js";
+import { parseData, youtubeId } from "../../server/access.js";
+import { loadTestState } from "../../server/testflow.js";
+
+const db = Astro.locals.db;
+const user = Astro.locals.user;
+const now = new Date().toISOString();
+const state = await loadTestState(db, user.id, now);
+if (!state.entitlement) return Astro.redirect("/me?error=test");
+const result = await db.first("SELECT * FROM test_results WHERE user_id = ? ORDER BY created_at DESC LIMIT 1", user.id);
+const block = await db.first("SELECT data FROM blocks WHERE id = 'b_yours'");
+const videos = parseData(block?.data).videos || {};
+const mine = result ? youtubeId(videos[String(result.core_type)]) : "";
+const others = result ? [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => n !== result.core_type) : [];
+---
+<Shell title="The Journey · Soul Nine" active="journey" noindex>
+  <p class="eyebrow">The Journey</p>
+  <h1>{result ? TYPES[result.core_type].name : "Your Journey"}</h1>
+  {result ? (
+    <p><a class="btn primary" href={`/me/results/${result.id}`}>Read your report</a></p>
+  ) : (
+    <p>Finish the test and your film will sit at the top.</p>
+  )}
+  <section class="card">
+    <h2>The test</h2>
+    {state.decision.action === "resume" && <p>You have a test in progress.</p>}
+    {state.decision.action === "wait" && <p>Your free retake opens on {whenSA(state.decision.availableAt)}.</p>}
+    {state.decision.action === "none" && <p>You have used the tests that came with this purchase.</p>}
+    <p><a class="btn" href="/me/test">{state.inProgress ? "Continue the test" : "Open the test"}</a></p>
+  </section>
+  <h2>Your film</h2>
+  {mine ? (
+    <div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${mine}`} title="Your film" allowfullscreen></iframe></div>
+  ) : (
+    <aside class="callout">Coming soon. {result ? `The film for ${TYPES[result.core_type].name} is not here yet.` : "Take the test and this space will keep your film."}</aside>
+  )}
+  {others.length > 0 && (
+    <>
+      <h2>Understand others</h2>
+      <div class="stack">
+        {others.map((type) => {
+          const id = youtubeId(videos[String(type)]);
+          return id
+            ? <div class="card"><h3>{TYPES[type].name}</h3><div class="video"><iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={TYPES[type].name} allowfullscreen></iframe></div></div>
+            : <article class="card"><h3>{TYPES[type].name}</h3><p>Coming soon.</p></article>;
+        })}
+      </div>
+    </>
+  )}
+  <p><a href="/me/course/journey-videos">All the film lessons</a> · <a href="/me/course/workbook">Workbook</a> · <a href="/me/course/christian-path">Christian path</a></p>
+  <p class="fine">{DISCLAIMER}</p>
+</Shell>

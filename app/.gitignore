@@ -1,0 +1,7 @@
+node_modules/
+wrangler.json
+dist/
+.astro/
+.wrangler/
+.dev.vars
+*.log

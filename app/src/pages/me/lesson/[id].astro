@@ -1,0 +1,47 @@
+---
+import Blocks from "../../../components/Blocks.astro";
+import Shell from "../../../components/Shell.astro";
+import { ownsCourse, parseData } from "../../../server/access.js";
+
+const db = Astro.locals.db;
+const lesson = await db.first("SELECT * FROM lessons WHERE id = ?", Astro.params.id);
+if (!lesson) return Astro.redirect("/me");
+const course = await db.first("SELECT * FROM courses WHERE id = ?", lesson.course_id);
+const now = new Date().toISOString();
+const admin = Astro.locals.user?.role === "admin" && Astro.locals.session?.admin_verified_at;
+const preview = admin && Astro.url.searchParams.get("preview") === "1";
+if (!course || ((course.status !== "published" || lesson.status !== "published") && !preview && !admin)) return Astro.redirect("/me");
+const allowed = admin || await ownsCourse(db, Astro.locals.user.id, course.id, now);
+if (!allowed) return Astro.redirect("/me?error=forbidden");
+const fresh = await db.first("SELECT christian_consent_at FROM users WHERE id = ?", Astro.locals.user.id);
+if (course.consent === "religious" && !fresh?.christian_consent_at) return Astro.redirect(`/me/course/${course.slug}`);
+const blocks = await db.all("SELECT * FROM blocks WHERE lesson_id = ? ORDER BY position, id", lesson.id);
+const files = Object.fromEntries((await db.all("SELECT * FROM files")).map((file) => [file.id, file]));
+const result = await db.first("SELECT * FROM test_results WHERE user_id = ? ORDER BY created_at DESC LIMIT 1", Astro.locals.user.id);
+const siblings = await db.all(
+  "SELECT id, title FROM lessons WHERE course_id = ? AND status = 'published' ORDER BY position",
+  course.id,
+);
+const index = siblings.findIndex((row) => row.id === lesson.id);
+const csrf = Astro.locals.session.csrf_token;
+const progress = await db.first("SELECT completed_at FROM lesson_progress WHERE user_id = ? AND lesson_id = ?", Astro.locals.user.id, lesson.id);
+---
+<Shell title={`${lesson.title} · Soul Nine`} active="home" noindex>
+  <p class="eyebrow">{course.title}</p>
+  <h1>{lesson.title}</h1>
+  {preview && <p class="banner">Preview. Members will see this when the lesson is published.</p>}
+  <Blocks blocks={blocks} result={result} files={files} csrf={csrf} />
+  <div class="actions no-print">
+    {index > 0 && <a class="btn" href={`/me/lesson/${siblings[index - 1].id}`}>Previous</a>}
+    {index >= 0 && index < siblings.length - 1 && <a class="btn" href={`/me/lesson/${siblings[index + 1].id}`}>Next</a>}
+    {!progress?.completed_at && (
+      <form method="post" action="/act/member">
+        <input type="hidden" name="csrf" value={csrf}>
+        <input type="hidden" name="action" value="progress">
+        <input type="hidden" name="lesson" value={lesson.id}>
+        <button class="btn primary" type="submit">Mark complete</button>
+      </form>
+    )}
+    {progress?.completed_at && <p class="fine">Marked complete.</p>}
+  </div>
+</Shell>

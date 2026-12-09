@@ -1,0 +1,32 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+import { bytesLabel, whenSA } from "../../lib/format.js";
+const files = await Astro.locals.db.all("SELECT * FROM files ORDER BY created_at DESC");
+const csrf = Astro.locals.session.csrf_token;
+const hasBucket = Boolean(Astro.locals.env.FILES);
+---
+<AdminShell title="Files · Soul Nine" active="files">
+  <h1>Files</h1>
+  {!hasBucket && <p class="banner">File storage is not connected. Downloads stay on Coming soon.</p>}
+  {hasBucket && <form method="post" action="/act/admin" enctype="multipart/form-data" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="upload">
+    <label for="file">Upload</label>
+    <input id="file" name="file" type="file" required>
+    <label for="visibility">Who can see it</label>
+    <select id="visibility" name="visibility">
+      <option value="private">Private download</option>
+      <option value="public">Public image</option>
+    </select>
+    <button class="btn primary" type="submit">Upload</button>
+  </form>}
+  <div class="stack">
+    {files.map((file) => (
+      <article class="card">
+        <h2>{file.filename}</h2>
+        <p>{file.visibility} · {file.ready ? bytesLabel(file.bytes) : "Placeholder, not uploaded yet"} · {whenSA(file.created_at)}</p>
+        {file.visibility === "public" && file.ready && <img class="cover" src={`/media/${file.id}`} alt="">}
+      </article>
+    ))}
+  </div>
+</AdminShell>
