@@ -1,6 +1,11 @@
 # Preview and, later, the live members app at app.soulnine.app.
 # This is NOT the public quiz Worker (personality-test, at the repository root).
 # Do not add [[routes]] here. The custom domain is attached in the dashboard.
+#
+# Do not run plain `wrangler deploy` against this file. It has no Worker script,
+# so Cloudflare would publish the dist folder as static assets only and then
+# refuse variables. `npm run deploy` uses the config Astro writes to
+# dist/server/wrangler.json, which has the script, the asset directory, and D1.
 name = "soulnine-app"
 compatibility_date = "2026-11-30"
 compatibility_flags = ["nodejs_compat"]
