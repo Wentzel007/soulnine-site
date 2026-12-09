@@ -178,6 +178,55 @@ async function shareLink(compare) {
   toast((await copy(url)) ? "Link copied." : url);
 }
 
+// ---------- Light Codes share reward (switch off in site.config.js) ----------
+let lightCodesReady = false;
+async function setupLightCodes() {
+  const box = $("light-codes");
+  if (lightCodesReady || !box || !cfg.lightCodes || cfg.lightCodes.enabled === false) return;
+  lightCodesReady = true;
+  let endpoint = cfg.lightCodes.endpoint;
+  const override = new URLSearchParams(location.search).get("lightcodes");
+  if (override && (location.hostname === "localhost" || location.hostname === "127.0.0.1")) endpoint = override;
+  if (!endpoint) return;
+  let info = null;
+  try {
+    const res = await fetch(endpoint, { headers: { Accept: "application/json" } });
+    info = await res.json();
+  } catch (e) { return; }
+  if (!info || !info.enabled) return;
+  if (info.line) $("light-line").textContent = info.line;
+  box.hidden = false;
+  $("light-share").addEventListener("click", async () => {
+    const r = state.result;
+    if (!r) return;
+    const url = shareUrl(r.core, r.wing);
+    const text = `Which light do you think I am? My light is ${TYPES[r.core].name}.`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Soul Nine", text, url }); }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    } else {
+      toast((await copy(url)) ? "Link copied. Paste it where you share." : url);
+    }
+    $("light-form").hidden = false;
+    $("light-email").focus();
+  });
+  $("light-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("light-msg").textContent = "Sending…";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: $("light-email").value.trim(), newsOptIn: $("light-news").checked }),
+      });
+      const body = await res.json().catch(() => ({}));
+      $("light-msg").textContent = body.message || (res.ok ? "Your code is on its way." : "That did not work. Please try again.");
+    } catch (e) {
+      $("light-msg").textContent = "That did not work. Please try again.";
+    }
+  });
+}
+
 // ---------- setup ----------
 function setupConfig() {
   for (const id of ["steam", "p-steam"]) $(id).href = cfg.steamUrl;
@@ -217,6 +266,7 @@ function init() {
   $("compare-friend").addEventListener("click", () => shareLink(true));
   $("see-pair").addEventListener("click", showPair);
   $("p-back").addEventListener("click", () => show("result", "r-name"));
+  setupLightCodes();
   document.addEventListener("keydown", e => {
     if (current !== $("question") || !/^[1-4]$/.test(e.key)) return;
     const b = $("options").children[+e.key - 1]; if (b && !b.disabled) b.click();

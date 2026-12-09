@@ -1,0 +1,44 @@
+---
+import Shell from "../../components/Shell.astro";
+import { linkCards, ownedCourses } from "../../server/access.js";
+import { TYPES } from "../../data/types.js";
+const now = new Date().toISOString();
+const user = Astro.locals.user;
+const courses = await ownedCourses(Astro.locals.db, user.id, now);
+const links = await linkCards(Astro.locals.db, user.id, now);
+const result = await Astro.locals.db.first(
+  "SELECT * FROM test_results WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+  user.id,
+);
+const claim = await Astro.locals.db.first(
+  "SELECT code FROM free_quiz_claims WHERE user_id = ? ORDER BY claimed_at DESC LIMIT 1",
+  user.id,
+);
+---
+<Shell title="My products · Soul Nine" active="home" noindex>
+  <p class="eyebrow">Your account</p>
+  <h1>My products</h1>
+  {courses.length === 0 && <p>You do not have a Journey yet. <a href="/buy/soul-nine-journey">See what is included</a>.</p>}
+  {courses.length > 0 && (
+    <a class="card" href="/me/journey">
+      <p class="eyebrow">Included</p>
+      <h2>The Journey</h2>
+      {result ? <p>Your light is {TYPES[result.core_type]?.name}.</p> : <p>The in-depth test is waiting.</p>}
+    </a>
+  )}
+  <div class="stack">
+    {courses.map((course) => (
+      <a class="card" href={`/me/course/${course.slug}`}>
+        <h2>{course.title}</h2>
+        <p>{course.summary}</p>
+      </a>
+    ))}
+    {links.map((link) => (
+      <a class="card" href={link.link_url}>
+        <p class="eyebrow">Not included</p>
+        <h2>{link.link_label}</h2>
+      </a>
+    ))}
+  </div>
+  {claim && <p class="fine">Your free quiz result on this account: {claim.code}.</p>}
+</Shell>

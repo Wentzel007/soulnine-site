@@ -1,0 +1,33 @@
+# Members app for app.soulnine.app.
+# This is NOT the public quiz Worker (that one is "personality-test" at the
+# repository root). Do not add [[routes]] or a custom domain here, and do not
+# deploy this project until the owner is ready. A merge to main publishes the
+# quiz site only, because this folder has its own build.
+name = "soulnine-app"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "soulnine-app"
+# Replace this placeholder with the real D1 database id before the first deploy.
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+# Create a private bucket with this name, then put the real name here if it differs.
+bucket_name = "soulnine-files"
+
+[vars]
+APP_URL = "https://app.soulnine.app"
+PUBLIC_SITE_URL = "https://soulnine.app"
+EMAIL_FROM = "Soul Nine <hello@soulnine.app>"
+PAYSTACK_MODE = "test"
+# Secrets (set with `wrangler secret put`, never in this file):
+# PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY, RESEND_API_KEY,
+# ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY

@@ -1,0 +1,68 @@
+---
+import Shell from "../../../components/Shell.astro";
+import { DISCLAIMER } from "../../../data/disclaimer.js";
+import { CLARITY_COPY, REPORTS } from "../../../data/reports.js";
+import { TYPES } from "../../../data/types.js";
+import { whenSA } from "../../../lib/format.js";
+
+const row = await Astro.locals.db.first(
+  "SELECT * FROM test_results WHERE id = ? AND user_id = ?",
+  Astro.params.id,
+  Astro.locals.user.id,
+);
+if (!row) return Astro.redirect("/me/results");
+const type = TYPES[row.core_type];
+const wing = TYPES[row.wing];
+const report = REPORTS[row.core_type];
+const scores = JSON.parse(row.scores || "{}");
+const finalScores = scores.final || scores;
+const history = await Astro.locals.db.all(
+  "SELECT id, core_type, wing, clarity, created_at FROM test_results WHERE user_id = ? ORDER BY created_at DESC",
+  Astro.locals.user.id,
+);
+const max = Math.max(40, ...Object.values(finalScores).map(Number));
+---
+<Shell title={`${type.name} · Soul Nine`} active="journey" noindex>
+  <p class="fine">{DISCLAIMER}</p>
+  <p class="eyebrow">Your latest reading is shown first</p>
+  <h1>{type.name}</h1>
+  <p class="lead">{type.tagline}</p>
+  <p>with {wing.wing} ({wing.name} wing)</p>
+  <p>{CLARITY_COPY[row.clarity] || ""}</p>
+  <p class="no-print"><button class="btn" type="button" data-print>Print this report</button></p>
+  <div class="bars" aria-label="Scores for the nine lights">
+    {[1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .sort((a, b) => finalScores[b] - finalScores[a])
+      .map((n) => (
+        <div class="bar-row">
+          <span>{TYPES[n].name}</span>
+          <span class="bar"><span style={`width:${Math.round((Number(finalScores[n]) / max) * 100)}%`}></span></span>
+          <span>{finalScores[n]}</span>
+        </div>
+      ))}
+  </div>
+  {report.sections.map((section) => (
+    <section>
+      <h2>{section.heading}</h2>
+      {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </section>
+  ))}
+  <h2>Your wing</h2>
+  <p>{report.wings[row.wing]}</p>
+  <h2>In the shadow</h2>
+  <p>{type.shadow}</p>
+  <p>{type.growth}</p>
+  <p class="fine">Taken {whenSA(row.created_at, true)}. {DISCLAIMER}</p>
+  {history.length > 1 && (
+    <section>
+      <h2>Earlier results</h2>
+      <div class="stack">
+        {history.filter((item) => item.id !== row.id).map((item) => (
+          <a class="card" href={`/me/results/${item.id}`}>
+            {TYPES[item.core_type].name}, {whenSA(item.created_at)}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Shell>

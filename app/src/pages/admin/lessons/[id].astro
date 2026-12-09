@@ -1,0 +1,163 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+import { parseData } from "../../../server/access.js";
+
+const lesson = await Astro.locals.db.first("SELECT * FROM lessons WHERE id = ?", Astro.params.id);
+if (!lesson) return Astro.redirect("/admin/courses");
+const course = await Astro.locals.db.first("SELECT * FROM courses WHERE id = ?", lesson.course_id);
+const blocks = (await Astro.locals.db.all("SELECT * FROM blocks WHERE lesson_id = ? ORDER BY position, id", lesson.id))
+  .map((block) => ({ ...block, data: parseData(block.data) }));
+const files = await Astro.locals.db.all("SELECT id, filename, visibility FROM files ORDER BY created_at DESC");
+const csrf = Astro.locals.session.csrf_token;
+const labels = { richtext: "Text", image: "Image", video: "Video", file: "Download", callout: "Note", type_video: "Film by light", test: "Test" };
+---
+<AdminShell title={`${lesson.title} · Soul Nine`} active="courses">
+  <p class="eyebrow">{course?.title}</p>
+  <h1>Build this page</h1>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="save-lesson">
+    <input type="hidden" name="lesson" value={lesson.id}>
+    <label for="title">Title</label>
+    <input id="title" name="title" value={lesson.title}>
+    <label for="slug">Address</label>
+    <input id="slug" name="slug" value={lesson.slug}>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="draft" selected={lesson.status === "draft"}>Draft</option>
+      <option value="published" selected={lesson.status === "published"}>Published</option>
+    </select>
+    <div class="actions">
+      <button class="btn primary" type="submit">Save lesson</button>
+      <a class="btn" href={`/me/lesson/${lesson.id}?preview=1`}>Preview as a member</a>
+    </div>
+  </form>
+
+  {blocks.map((block, index) => (
+    <article class="card">
+      <p class="eyebrow">{labels[block.type] || block.type}</p>
+      <form method="post" action="/act/admin">
+        <input type="hidden" name="csrf" value={csrf}>
+        <input type="hidden" name="action" value="save-block">
+        <input type="hidden" name="block" value={block.id}>
+        {block.type === "richtext" && (
+          <>
+            <div class="tool">
+              <button class="btn small" type="button" data-insert={"## "}>Heading</button>
+              <button class="btn small" type="button" data-insert={"**bold**"}>Bold</button>
+              <button class="btn small" type="button" data-insert={"- "}>List</button>
+              <button class="btn small" type="button" data-insert={"[words](https://)"}>Link</button>
+            </div>
+            <label for={`md-${block.id}`}>Text</label>
+            <textarea id={`md-${block.id}`} name="markdown">{block.data.markdown || ""}</textarea>
+          </>
+        )}
+        {block.type === "callout" && (
+          <>
+            <label for={`tone-${block.id}`}>Tone</label>
+            <select id={`tone-${block.id}`} name="tone">
+              <option value="note" selected={block.data.tone !== "warning"}>Note</option>
+              <option value="warning" selected={block.data.tone === "warning"}>Warning</option>
+            </select>
+            <label for={`text-${block.id}`}>Text</label>
+            <textarea id={`text-${block.id}`} name="text">{block.data.text || ""}</textarea>
+          </>
+        )}
+        {block.type === "image" && (
+          <>
+            <label for={`file-${block.id}`}>Picture</label>
+            <select id={`file-${block.id}`} name="fileId">
+              <option value="">Choose</option>
+              {files.filter((file) => file.visibility === "public").map((file) => <option value={file.id} selected={file.id === block.data.fileId}>{file.filename}</option>)}
+            </select>
+            <label for={`alt-${block.id}`}>Alt text</label>
+            <input id={`alt-${block.id}`} name="alt" value={block.data.alt || ""}>
+            <label for={`cap-${block.id}`}>Caption</label>
+            <input id={`cap-${block.id}`} name="caption" value={block.data.caption || ""}>
+          </>
+        )}
+        {block.type === "video" && (
+          <>
+            <label for={`yt-${block.id}`}>YouTube link or id</label>
+            <input id={`yt-${block.id}`} name="youtubeId" value={block.data.youtubeId || ""}>
+            <label for={`vcap-${block.id}`}>Caption</label>
+            <input id={`vcap-${block.id}`} name="caption" value={block.data.caption || ""}>
+          </>
+        )}
+        {block.type === "file" && (
+          <>
+            <label for={`dl-${block.id}`}>File</label>
+            <select id={`dl-${block.id}`} name="fileId">
+              <option value="">Choose</option>
+              {files.map((file) => <option value={file.id} selected={file.id === block.data.fileId}>{file.filename}</option>)}
+            </select>
+            <label for={`label-${block.id}`}>Label</label>
+            <input id={`label-${block.id}`} name="label" value={block.data.label || ""}>
+          </>
+        )}
+        {block.type === "test" && (
+          <>
+            <label for={`go-${block.id}`}>Button label</label>
+            <input id={`go-${block.id}`} name="label" value={block.data.label || ""}>
+          </>
+        )}
+        {block.type === "type_video" && (
+          <>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+              <>
+                <label for={`v${n}-${block.id}`}>Light {n} video</label>
+                <input id={`v${n}-${block.id}`} name={`video_${n}`} value={block.data.videos?.[String(n)] || ""}>
+              </>
+            ))}
+            <label for={`fb-${block.id}`}>Fallback video</label>
+            <input id={`fb-${block.id}`} name="fallback" value={block.data.fallback || ""}>
+          </>
+        )}
+        <div class="actions"><button class="btn primary" type="submit">Save block</button></div>
+      </form>
+      <div class="actions">
+        {index > 0 && (
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="move-block">
+            <input type="hidden" name="block" value={block.id}>
+            <input type="hidden" name="direction" value="up">
+            <button class="btn small" type="submit">Up</button>
+          </form>
+        )}
+        {index < blocks.length - 1 && (
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="move-block">
+            <input type="hidden" name="block" value={block.id}>
+            <input type="hidden" name="direction" value="down">
+            <button class="btn small" type="submit">Down</button>
+          </form>
+        )}
+        <form method="post" action="/act/admin">
+          <input type="hidden" name="csrf" value={csrf}>
+          <input type="hidden" name="action" value="delete-block">
+          <input type="hidden" name="block" value={block.id}>
+          <button class="btn small danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+  ))}
+
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="add-block">
+    <input type="hidden" name="lesson" value={lesson.id}>
+    <label for="type">Add a block</label>
+    <select id="type" name="type">
+      <option value="richtext">Text</option>
+      <option value="image">Image</option>
+      <option value="video">YouTube video</option>
+      <option value="file">Download</option>
+      <option value="callout">Note</option>
+      <option value="type_video">Film by light</option>
+      <option value="test">Test</option>
+    </select>
+    <button class="btn" type="submit">Add block</button>
+  </form>
+</AdminShell>

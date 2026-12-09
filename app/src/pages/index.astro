@@ -1,0 +1,32 @@
+---
+import Shell from "../components/Shell.astro";
+import { DISCLAIMER } from "../data/disclaimer.js";
+import { zar } from "../lib/format.js";
+
+const product = await Astro.locals.db.first("SELECT * FROM products WHERE slug = 'soul-nine-journey'");
+const price = product ? zar(product.price_zar_cents) : "R199";
+const usd = product?.usd_label || "about $12";
+---
+<Shell title="The Journey · Soul Nine" description="The in-depth Soul Nine test, a personal report, films and two books.">
+  <p class="eyebrow">The in-depth test</p>
+  <h1>Go deeper into your light</h1>
+  <p class="lead">The free quiz is a first look. The Journey is the full test, a personal report, films for the nine lights, the workbook, and the Christian path.</p>
+  <p class="price">{price} <span>{usd}</span></p>
+  <ul class="card">
+    <li>The 72-statement test, with your result kept on your account</li>
+    <li>One free retake, 30 days after you finish the first test</li>
+    <li>A printable report for your light</li>
+    <li>Films: a welcome, your light, and the other eight</li>
+    <li>Book 2, the workbook, and Book 3, the Christian path</li>
+  </ul>
+  <p class="fine">Book 1 stays on Amazon and is not included. 7 Keys stays on its own site. Films and books say Coming soon until they are uploaded.</p>
+  <p class="actions">
+    <a class="btn primary" href="/buy/soul-nine-journey">Buy the Journey</a>
+    <a class="btn ghost" href="https://soulnine.app/">Take the free quiz</a>
+  </p>
+  <p class="fine">{DISCLAIMER}</p>
+  <div class="grid-2">
+    <a class="card" href="https://www.amazon.com/s?k=Soul+Nine">Book 1 on Amazon</a>
+    <a class="card" href="https://drjayweddings.co.za/7keys">7 Keys, on its own site</a>
+  </div>
+</Shell>

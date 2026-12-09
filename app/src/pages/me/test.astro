@@ -1,0 +1,78 @@
+---
+import Shell from "../../components/Shell.astro";
+import { DISCLAIMER_SHORT } from "../../data/disclaimer.js";
+import { ITEMS, SCALE } from "../../data/items.js";
+import { whenSA } from "../../lib/format.js";
+import { loadTestState, questionIndex, tieState } from "../../server/testflow.js";
+
+const csrf = Astro.locals.session.csrf_token;
+const now = new Date().toISOString();
+const state = await loadTestState(Astro.locals.db, Astro.locals.user.id, now);
+const view = state.inProgress ? tieState(state.inProgress) : null;
+const index = view?.mode === "items" ? questionIndex(view.answers, Astro.url.searchParams.get("i")) : 0;
+const item = view?.mode === "items" ? ITEMS[Math.min(index, ITEMS.length - 1)] : null;
+const chosen = item ? Number(view.answers[item.id]) : 0;
+const answered = view ? ITEMS.filter((row) => Number(view.answers[row.id]) >= 1).length : 0;
+---
+<Shell title="The test · Soul Nine" active="journey" noindex>
+  {!state.entitlement && <p>The test is not on this account. <a href="/buy/soul-nine-journey">See the Journey</a>.</p>}
+  {state.entitlement && !state.inProgress && (
+    <>
+      <p class="eyebrow">In-depth test</p>
+      <h1>{state.decision.action === "retake" ? "Your free retake" : "The in-depth test"}</h1>
+      {state.decision.action === "wait" && <p>Your free retake opens on {whenSA(state.decision.availableAt)}. Only a finished test uses one of your two sittings.</p>}
+      {state.decision.action === "none" && <p>You have used the tests that came with this purchase. If you need another, write to support.</p>}
+      {(state.decision.action === "start" || state.decision.action === "retake") && (
+        <form method="post" action="/act/test">
+          <input type="hidden" name="csrf" value={csrf}>
+          <input type="hidden" name="action" value="begin">
+          <button class="btn primary" type="submit">{state.decision.action === "retake" ? "Begin the retake" : "Begin"}</button>
+        </form>
+      )}
+      <p class="fine">72 statements. You can stop and come back. {DISCLAIMER_SHORT}</p>
+    </>
+  )}
+  {item && (
+    <>
+      <p class="eyebrow">Statement {Math.min(index + 1, 72)} of 72</p>
+      <div class="progress" aria-hidden="true"><span style={`width:${Math.round((answered / 72) * 100)}%`}></span></div>
+      <h1>{item.text}</h1>
+      <form method="post" action="/act/test" class="stack">
+        <input type="hidden" name="csrf" value={csrf}>
+        <input type="hidden" name="action" value="answer">
+        <input type="hidden" name="item" value={item.id}>
+        {SCALE.map((step) => (
+          <button class={chosen === step.value ? "option chosen" : "option"} name="value" value={step.value} type="submit">{step.label}</button>
+        ))}
+      </form>
+      {index > 0 && (
+        <form method="post" action="/act/test">
+          <input type="hidden" name="csrf" value={csrf}>
+          <input type="hidden" name="action" value="back">
+          <input type="hidden" name="i" value={String(index)}>
+          <button class="link-btn" type="submit">Back</button>
+        </form>
+      )}
+    </>
+  )}
+  {view?.mode === "tie" && (
+    <>
+      <p class="eyebrow">One more question</p>
+      <h1>Which is more like you?</h1>
+      <form method="post" action="/act/test" class="stack">
+        <input type="hidden" name="csrf" value={csrf}>
+        <input type="hidden" name="action" value="tie">
+        <input type="hidden" name="pair" value={view.pair.id}>
+        <button class="option" name="choice" value="a" type="submit">{view.pair.a.text}</button>
+        <button class="option" name="choice" value="b" type="submit">{view.pair.b.text}</button>
+      </form>
+    </>
+  )}
+  {view?.mode === "ready" && (
+    <form method="post" action="/act/test">
+      <input type="hidden" name="csrf" value={csrf}>
+      <input type="hidden" name="action" value="finish">
+      <button class="btn primary" type="submit">See your result</button>
+    </form>
+  )}
+</Shell>

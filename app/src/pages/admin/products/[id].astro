@@ -1,0 +1,73 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+import { zar } from "../../../lib/format.js";
+const product = await Astro.locals.db.first("SELECT * FROM products WHERE id = ?", Astro.params.id);
+if (!product) return Astro.redirect("/admin/products");
+const items = await Astro.locals.db.all("SELECT * FROM product_items WHERE product_id = ? ORDER BY position", product.id);
+const courses = await Astro.locals.db.all("SELECT id, title FROM courses ORDER BY title");
+const csrf = Astro.locals.session.csrf_token;
+const rands = (product.price_zar_cents / 100).toFixed(2).replace(/\.00$/, "");
+---
+<AdminShell title={`${product.name} · Soul Nine`} active="products">
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="save-product">
+    <input type="hidden" name="id" value={product.id}>
+    <label for="name">Name</label>
+    <input id="name" name="name" value={product.name}>
+    <label for="slug">Address</label>
+    <input id="slug" name="slug" value={product.slug}>
+    <label for="price">Price in rand</label>
+    <input id="price" name="price" value={rands}>
+    <label for="usd">Dollar label</label>
+    <input id="usd" name="usd" value={product.usd_label}>
+    <label for="summary">Summary</label>
+    <textarea id="summary" name="summary">{product.summary}</textarea>
+    <label for="kind">Kind</label>
+    <select id="kind" name="kind">
+      {["bundle", "journey", "course", "link"].map((kind) => <option value={kind} selected={product.kind === kind}>{kind}</option>)}
+    </select>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="live" selected={product.status === "live"}>Live</option>
+      <option value="hidden" selected={product.status === "hidden"}>Hidden</option>
+    </select>
+    <button class="btn primary" type="submit">Save · now {zar(product.price_zar_cents)}</button>
+  </form>
+  <h2>What it unlocks</h2>
+  <div class="stack">
+    {items.map((item) => (
+      <article class="card">
+        <p>{item.item_type}: {item.link_label || item.item_id}</p>
+        {item.link_url && <p class="fine">{item.link_url}</p>}
+        <form method="post" action="/act/admin">
+          <input type="hidden" name="csrf" value={csrf}>
+          <input type="hidden" name="action" value="delete-item">
+          <input type="hidden" name="item" value={item.id}>
+          <button class="btn small danger" type="submit">Remove</button>
+        </form>
+      </article>
+    ))}
+  </div>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="add-item">
+    <input type="hidden" name="product" value={product.id}>
+    <label for="item_type">Add</label>
+    <select id="item_type" name="item_type">
+      <option value="course">Course</option>
+      <option value="test">Test</option>
+      <option value="link">Link card</option>
+    </select>
+    <label for="item_id">Course, or test id</label>
+    <select id="item_id" name="item_id">
+      <option value="soulnine-journey">soulnine-journey</option>
+      {courses.map((course) => <option value={course.id}>{course.title}</option>)}
+    </select>
+    <label for="link_label">Link label</label>
+    <input id="link_label" name="link_label">
+    <label for="link_url">Link address</label>
+    <input id="link_url" name="link_url">
+    <button class="btn" type="submit">Add</button>
+  </form>
+</AdminShell>

@@ -1,0 +1,24 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+import { whenSA } from "../../../lib/format.js";
+const q = String(Astro.url.searchParams.get("q") || "").trim().toLowerCase();
+const members = q
+  ? await Astro.locals.db.all("SELECT * FROM users WHERE email LIKE ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 50", `%${q}%`)
+  : await Astro.locals.db.all("SELECT * FROM users WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 50");
+---
+<AdminShell title="Members · Soul Nine" active="members">
+  <h1>Members</h1>
+  <form method="get" class="card">
+    <label for="q">Search by email</label>
+    <input id="q" name="q" value={q} type="search">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div class="stack">
+    {members.map((member) => (
+      <a class="card" href={`/admin/members/${member.id}`}>
+        <h2>{member.email}</h2>
+        <p class="fine">{member.role} · last sign-in {member.last_sign_in_at ? whenSA(member.last_sign_in_at, true) : "never"}</p>
+      </a>
+    ))}
+  </div>
+</AdminShell>
