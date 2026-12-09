@@ -1,11 +1,23 @@
 ---
 import Shell from "../components/Shell.astro";
 import Turnstile from "../components/Turnstile.astro";
+import { devMail } from "../server/http.js";
+const email = Astro.url.searchParams.get("email") || "";
+let devLink = "";
+if (devMail(Astro.locals.env) && email) {
+  const mail = await Astro.locals.db.first(
+    "SELECT body FROM email_log WHERE to_email = ? ORDER BY created_at DESC LIMIT 1",
+    email,
+  );
+  devLink = mail?.body?.match(/https?:\/\/\S+/)?.[0] || "";
+}
 ---
 <Shell title="Reset password · Soul Nine" noindex>
   <p class="eyebrow">Members</p>
   <h1>Reset your password</h1>
-  <p>We will email a link if that address has an account.</p>
+  {devLink
+    ? <p class="card">No email was sent. Open this link: <a href={devLink}>{devLink}</a></p>
+    : <p>We will email a link if that address has an account.</p>}
   <form method="post" action="/act/forgot" class="card">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required autocomplete="username">

@@ -23,7 +23,24 @@ export function nowIso() {
 }
 
 export function devMail(env) {
-  return String(env.ALLOW_DEV_EMAIL_CODES || "") === "1";
+  return String(env?.ALLOW_DEV_EMAIL_CODES || "") === "1";
+}
+
+/** Preview worker only. Never set this in the production wrangler.toml. */
+export function isPreview(env) {
+  return String(env?.PREVIEW || "") === "1";
+}
+
+export function showPreviewBanner(env) {
+  return isPreview(env) || String(env?.ALLOW_SIMULATED_PAYMENTS || "") === "1" || devMail(env);
+}
+
+/** On the preview, links use the address open in the browser (the workers.dev host). */
+export function appBase(env, request) {
+  if (isPreview(env) && request) {
+    try { return new URL(request.url).origin; } catch { /* use the configured address */ }
+  }
+  return String(env?.APP_URL || "").replace(/\/$/, "");
 }
 
 export function canSimulate(env) {

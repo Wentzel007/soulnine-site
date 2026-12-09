@@ -35,7 +35,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const db = fromD1(env.DB);
   context.locals.env = env;
   context.locals.db = db;
-  await ensureSchema(env.DB);
+  try {
+    await ensureSchema(env.DB, { applyIfMissing: import.meta.env.DEV });
+  } catch (err) {
+    if (err?.code === "DATABASE_NOT_READY") {
+      return new Response("The database is not ready yet. Wait a minute and reload this page.", {
+        status: 503,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+    throw err;
+  }
   await ensureAdmin(db, env);
   context.locals.session = await readSession(db, context.request);
   context.locals.user = context.locals.session?.user || null;

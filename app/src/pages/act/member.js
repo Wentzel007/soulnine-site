@@ -3,7 +3,7 @@ import { generateCode } from "../../lib/codes.js";
 import { addDays } from "../../lib/retake.js";
 import { isEmail } from "../../lib/format.js";
 import { audit, ownsCourse } from "../../server/access.js";
-import { clearCookie, csrfOk, destroySession, hashPassword, randomToken, sha256, verifyPassword } from "../../server/auth.js";
+import { clearCookie, csrfOk, destroySession, hashPassword, passwordIterations, randomToken, sha256, verifyPassword } from "../../server/auth.js";
 import { nowIso, redirect } from "../../server/http.js";
 
 export const prerender = false;
@@ -81,7 +81,7 @@ export async function POST({ request, locals }) {
     if (!(await verifyPassword(current, row?.password_hash))) return redirect("/account?error=current");
     if (password.length < 10) return redirect("/account?error=password");
     if (password !== again) return redirect("/account?error=mismatch");
-    await db.run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(password), user.id);
+    await db.run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(password, passwordIterations(locals.env)), user.id);
     return redirect("/account?ok=password");
   }
 

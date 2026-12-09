@@ -1,8 +1,8 @@
 import { generateCode } from "../../lib/codes.js";
-import { isEmail, zar } from "../../lib/format.js";
+import { isEmail, whenSA, zar } from "../../lib/format.js";
 import { addDays } from "../../lib/retake.js";
 import { clientIp, rateLimit } from "../../server/auth.js";
-import { nowIso } from "../../server/http.js";
+import { devMail, nowIso } from "../../server/http.js";
 import { shareCodeEmail } from "../../server/mail.js";
 
 export const prerender = false;
@@ -85,6 +85,9 @@ export async function POST({ request, locals }) {
      VALUES (?, ?, 'reward_share', ?, ?, 1, 0, ?, 'active', ?, ?, 'system', 'Free-test share reward', ?)`,
     crypto.randomUUID(), code, rule.discount_value, product?.id || null, expires, contactId, rule.id, now,
   );
-  await shareCodeEmail(locals.env, db, { to: email, code, expires, amountCents: rule.discount_value, news });
-  return json({ ok: true, message: "Your code is on its way. Check your email." }, 200, headers);
+  await shareCodeEmail(locals.env, db, { to: email, code, expires, amountCents: rule.discount_value, news, request });
+  const message = devMail(locals.env)
+    ? `Preview only. Your code is ${code}. It expires ${whenSA(expires)}. No email was sent.`
+    : "Your code is on its way. Check your email.";
+  return json({ ok: true, message }, 200, headers);
 }

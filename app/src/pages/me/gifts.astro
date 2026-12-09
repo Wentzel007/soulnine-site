@@ -1,6 +1,7 @@
 ---
 import Shell from "../../components/Shell.astro";
 import { zar, whenSA } from "../../lib/format.js";
+import { appBase } from "../../server/http.js";
 
 const db = Astro.locals.db;
 const user = Astro.locals.user;
@@ -13,7 +14,7 @@ const codes = await db.all(
 const bySlot = Object.fromEntries(codes.map((code) => [code.slot_no, code]));
 const done = await db.first("SELECT COUNT(*) AS n FROM test_attempts WHERE user_id = ? AND status = 'completed'", user.id);
 const ready = Number(done?.n || 0) > 0;
-const appUrl = String(Astro.locals.env.APP_URL || "").replace(/\/$/, "");
+const appUrl = appBase(Astro.locals.env, Astro.request);
 const csrf = Astro.locals.session.csrf_token;
 ---
 <Shell title="Your gift codes · Soul Nine" active="gifts" noindex>

@@ -12,7 +12,7 @@ export async function GET({ params, locals }) {
     await sha256(token),
     nowIso(),
   );
-  if (!row || !row.ready) return new Response("That download link has expired, or the file is not ready yet.", { status: 404 });
+  if (!row || !row.ready || !locals.env.FILES) return new Response("Coming soon. That file is not available on this preview.", { status: 404 });
   const object = await locals.env.FILES.get(row.r2_key);
   if (!object) return new Response("That file is not in storage yet.", { status: 404 });
   const filename = String(row.filename || "download").replace(/["\r\n]/g, "");

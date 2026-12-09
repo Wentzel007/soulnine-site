@@ -1,6 +1,7 @@
 import { DISCLAIMER } from "../data/disclaimer.js";
 import { zar, whenSA } from "../lib/format.js";
 import { randomToken, sha256 } from "./auth.js";
+import { appBase } from "./http.js";
 
 export async function sendEmail(env, db, { to, subject, text }) {
   const now = new Date().toISOString();
@@ -82,9 +83,9 @@ function signInText(base) {
   ].join("\n");
 }
 
-export async function resetEmail(env, db, user) {
+export async function resetEmail(env, db, user, request) {
   const token = await issueToken(db, user.id, "reset", 1);
-  const base = String(env.APP_URL || "").replace(/\/$/, "");
+  const base = appBase(env, request);
   await sendEmail(env, db, {
     to: user.email,
     subject: "Reset your Soul Nine password",
@@ -92,8 +93,8 @@ export async function resetEmail(env, db, user) {
   });
 }
 
-export async function shareCodeEmail(env, db, { to, code, expires, amountCents, news }) {
-  const base = String(env.APP_URL || "").replace(/\/$/, "");
+export async function shareCodeEmail(env, db, { to, code, expires, amountCents, news, request }) {
+  const base = appBase(env, request);
   const amount = zar(amountCents);
   await sendEmail(env, db, {
     to,

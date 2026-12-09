@@ -2,6 +2,7 @@
 import "../styles/app.css";
 import { DISCLAIMER_SHORT } from "../data/disclaimer.js";
 import { errorText, okText } from "../server/flash.js";
+import { showPreviewBanner } from "../server/http.js";
 const { title = "Soul Nine", description = "", wide = false, noindex = false, active = "", hideMember = false } = Astro.props;
 const user = Astro.locals.user;
 const error = errorText(Astro.url.searchParams.get("error"));
@@ -13,6 +14,7 @@ const member = [
   ["downloads", "/me/downloads", "Downloads"],
   ["account", "/account", "Account"],
 ];
+const preview = showPreviewBanner(Astro.locals.env);
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
 <!doctype html>
@@ -28,6 +30,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
   <link rel="preload" href="/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+  {preview && <p class="preview-banner" role="status">Preview: test mode, no real payments</p>}
   <canvas id="motes" aria-hidden="true"></canvas>
   <div class="mist" aria-hidden="true"></div>
   <header class="top">

@@ -2,7 +2,7 @@ import { generateCode } from "../../../lib/codes.js";
 import { ITEMS } from "../../../data/items.js";
 import { finalise, scoreAnswers } from "../../../lib/scoring.js";
 import { addDays } from "../../../lib/retake.js";
-import { hashPassword, randomToken, sessionCookie, sha256 } from "../../../server/auth.js";
+import { hashPassword, passwordIterations, randomToken, sessionCookie, sha256 } from "../../../server/auth.js";
 import { nowIso } from "../../../server/http.js";
 
 export const prerender = false;
@@ -20,7 +20,7 @@ export async function POST({ request, locals }) {
     const id = crypto.randomUUID();
     await db.run(
       "INSERT INTO users (id, email, password_hash, role, email_verified_at, created_at, last_sign_in_at) VALUES (?, ?, ?, 'member', ?, ?, ?)",
-      id, email, await hashPassword(String(env.FIXTURE_PASSWORD)), now, now, now,
+      id, email, await hashPassword(String(env.FIXTURE_PASSWORD), passwordIterations(env)), now, now, now,
     );
     user = await db.first("SELECT * FROM users WHERE id = ?", id);
   }

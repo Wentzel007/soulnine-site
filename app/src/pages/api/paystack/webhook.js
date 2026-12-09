@@ -1,6 +1,6 @@
 import { applySuccessfulPayment } from "../../../lib/fulfill.js";
 import { paymentMatches, verifyPaystackSignature, verifyTransaction } from "../../../lib/paystack.js";
-import { nowIso } from "../../../server/http.js";
+import { appBase, nowIso } from "../../../server/http.js";
 import { welcomeEmail } from "../../../server/mail.js";
 
 export const prerender = false;
@@ -41,7 +41,7 @@ export async function POST({ request, locals }) {
     });
     if (result.ok && !result.duplicate) {
       const user = await db.first("SELECT * FROM users WHERE id = ?", result.user.id);
-      await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: locals.env.APP_URL });
+      await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: appBase(locals.env, request) });
     }
   }
 

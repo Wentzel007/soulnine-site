@@ -4,7 +4,7 @@ import { initializeTransaction } from "../../lib/paystack.js";
 import { applySuccessfulPayment } from "../../lib/fulfill.js";
 import { activeEntitlement, productBySlug } from "../../server/access.js";
 import { clientIp, rateLimit, sameOrigin } from "../../server/auth.js";
-import { canSimulate, nowIso, redirect, turnstileOk } from "../../server/http.js";
+import { appBase, canSimulate, nowIso, redirect, turnstileOk } from "../../server/http.js";
 import { welcomeEmail } from "../../server/mail.js";
 
 export const prerender = false;
@@ -80,7 +80,7 @@ export async function POST({ request, locals }) {
     });
     if (!result.ok) return back(slug, email, code, code2, result.reason === "code" ? "used" : "pay");
     const user = await db.first("SELECT * FROM users WHERE id = ?", result.user.id);
-    await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: locals.env.APP_URL });
+    await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: appBase(locals.env, request) });
     return redirect(`/thanks?ref=${encodeURIComponent(reference)}`);
   }
 
@@ -90,7 +90,7 @@ export async function POST({ request, locals }) {
     email,
     amountCents: priced.chargeCents,
     reference,
-    callbackUrl: `${String(locals.env.APP_URL || "").replace(/\/$/, "")}/thanks?ref=${encodeURIComponent(reference)}`,
+    callbackUrl: `${appBase(locals.env, request)}/thanks?ref=${encodeURIComponent(reference)}`,
   });
   if (!started.ok) {
     await db.run("UPDATE purchases SET status = 'failed', problem = ? WHERE id = ?", started.message, purchaseId);

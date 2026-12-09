@@ -20,6 +20,7 @@ const ERRORS = {
   otp: "That code is not right, or it has expired.",
   consent: "Tick the box if you want to open the Christian path.",
   file: "That file could not be saved. Use a PNG, JPG, WEBP, GIF, PDF, EPUB or ZIP under 20 MB.",
+  r2: "File storage is not connected on this preview. Downloads stay on Coming soon.",
   turnstile: "Please confirm you are a person, then try again.",
   delete: "Type DELETE to confirm.",
   claim: "That free quiz result is not one we recognise.",

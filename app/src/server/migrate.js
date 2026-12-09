@@ -1,6 +1,6 @@
 import initSql from "../../migrations/0001_init.sql?raw";
 import seedSql from "../../migrations/0002_seed.sql?raw";
-import { hashPassword } from "./auth.js";
+import { hashPassword, passwordIterations } from "./auth.js";
 
 let ready = false;
 
@@ -14,8 +14,20 @@ function statements(sql) {
     .filter(Boolean);
 }
 
-export async function ensureSchema(d1) {
+export async function ensureSchema(d1, { applyIfMissing = false } = {}) {
   if (ready) return;
+  const row = await d1.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'").first();
+  if (row) {
+    ready = true;
+    return;
+  }
+  // Deploy applies the migrations. Doing that work inside a request would
+  // spend the free plan's CPU and subrequest budget on every cold start.
+  if (!applyIfMissing) {
+    const err = new Error("DATABASE_NOT_READY");
+    err.code = "DATABASE_NOT_READY";
+    throw err;
+  }
   for (const statement of [...statements(initSql), ...statements(seedSql)]) {
     await d1.prepare(statement).run();
   }
@@ -34,7 +46,7 @@ export async function ensureAdmin(db, env) {
      VALUES (?, ?, ?, 'admin', ?, ?)`,
     crypto.randomUUID(),
     email,
-    await hashPassword(password),
+    await hashPassword(password, passwordIterations(env)),
     now,
     now,
   );

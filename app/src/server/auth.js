@@ -1,4 +1,14 @@
-const ITERATIONS = 210000;
+import { isPreview } from "./http.js";
+
+// Production stays at 210,000. Measured here at about 26ms, and on Workers
+// that is several times the free plan's 10ms CPU limit, so production needs
+// the paid plan. The preview uses 5,000 only when PREVIEW=1 (about 1ms here).
+export const PRODUCTION_ITERATIONS = 210000;
+export const PREVIEW_ITERATIONS = 5000;
+
+export function passwordIterations(env) {
+  return isPreview(env) ? PREVIEW_ITERATIONS : PRODUCTION_ITERATIONS;
+}
 
 function b64(bytes) {
   let s = "";
@@ -32,7 +42,7 @@ export async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function hashPassword(password, iterations = ITERATIONS) {
+export async function hashPassword(password, iterations = PRODUCTION_ITERATIONS) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt, iterations);
   return `pbkdf2$${iterations}$${b64(salt)}$${b64(hash)}`;

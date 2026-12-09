@@ -1,5 +1,4 @@
-import { clientIp, rateLimit, sameOrigin } from "../../server/auth.js";
-import { hashPassword } from "../../server/auth.js";
+import { clientIp, hashPassword, passwordIterations, rateLimit, sameOrigin } from "../../server/auth.js";
 import { nowIso, redirect, turnstileOk } from "../../server/http.js";
 import { lookupToken } from "../../server/mail.js";
 
@@ -22,7 +21,7 @@ export async function POST({ request, locals }) {
   let row = await lookupToken(db, token, "reset", now);
   if (!row) row = await lookupToken(db, token, "set_password", now);
   if (!row) return redirect("/forgot?error=token");
-  await db.run("UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?", await hashPassword(password), now, row.user_id);
+  await db.run("UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?", await hashPassword(password, passwordIterations(locals.env)), now, row.user_id);
   await db.run("UPDATE email_tokens SET used_at = ? WHERE id = ?", now, row.id);
   await db.run("DELETE FROM sessions WHERE user_id = ?", row.user_id);
   return redirect("/login?ok=password");

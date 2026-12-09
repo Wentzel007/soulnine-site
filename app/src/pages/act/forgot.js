@@ -1,6 +1,6 @@
 import { isEmail } from "../../lib/format.js";
 import { clientIp, rateLimit, sameOrigin } from "../../server/auth.js";
-import { nowIso, redirect, turnstileOk } from "../../server/http.js";
+import { devMail, redirect, turnstileOk } from "../../server/http.js";
 import { resetEmail } from "../../server/mail.js";
 
 export const prerender = false;
@@ -15,7 +15,10 @@ export async function POST({ request, locals }) {
   if (!(await turnstileOk(locals.env, form, ip))) return redirect("/forgot?error=turnstile");
   if (isEmail(email)) {
     const user = await db.first("SELECT * FROM users WHERE email = ? AND deleted_at IS NULL", email);
-    if (user?.password_hash || user) await resetEmail(locals.env, db, user);
+    if (user) await resetEmail(locals.env, db, user, request);
+  }
+  if (devMail(locals.env) && isEmail(email)) {
+    return redirect(`/forgot?ok=sent&email=${encodeURIComponent(email)}`);
   }
   return redirect("/forgot?ok=sent");
 }

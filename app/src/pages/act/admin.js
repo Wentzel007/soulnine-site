@@ -6,7 +6,7 @@ import { adminResetAllowance } from "../../lib/retake.js";
 import { isEmail } from "../../lib/format.js";
 import { audit } from "../../server/access.js";
 import { csrfOk } from "../../server/auth.js";
-import { nowIso, redirect } from "../../server/http.js";
+import { appBase, nowIso, redirect } from "../../server/http.js";
 import { welcomeEmail } from "../../server/mail.js";
 
 export const prerender = false;
@@ -231,7 +231,7 @@ export async function POST({ request, locals }) {
        VALUES (?, ?, ?, 'manual', ?, ?, ?, ?, 2)`,
       crypto.randomUUID(), user.id, productId, admin.id, String(form.get("note") || "").slice(0, 300), now, expires && !Number.isNaN(Date.parse(expires)) ? expires : null,
     );
-    await welcomeEmail(locals.env, db, { user, isNew, appUrl: locals.env.APP_URL });
+    await welcomeEmail(locals.env, db, { user, isNew, appUrl: appBase(locals.env, request) });
     await audit(db, admin.id, "grant", user.id, productId);
     return redirect(flag(`/admin/members/${user.id}`, "ok", "granted"));
   }
@@ -260,7 +260,7 @@ export async function POST({ request, locals }) {
   if (action === "resend") {
     const user = await db.first("SELECT * FROM users WHERE id = ?", String(form.get("user") || ""));
     if (!user) return redirect("/admin/members?error=missing");
-    await welcomeEmail(locals.env, db, { user, isNew: !user.password_hash, appUrl: locals.env.APP_URL });
+    await welcomeEmail(locals.env, db, { user, isNew: !user.password_hash, appUrl: appBase(locals.env, request) });
     return redirect(flag(`/admin/members/${user.id}`, "ok", "welcome"));
   }
 
@@ -290,7 +290,7 @@ export async function POST({ request, locals }) {
     });
     if (result.ok && !result.duplicate) {
       const user = await db.first("SELECT * FROM users WHERE id = ?", result.user.id);
-      await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: locals.env.APP_URL });
+      await welcomeEmail(locals.env, db, { user, isNew: result.isNew, appUrl: appBase(locals.env, request) });
     }
     return redirect("/admin/purchases?ok=checked");
   }
@@ -348,6 +348,7 @@ export async function POST({ request, locals }) {
   }
 
   if (action === "upload") {
+    if (!locals.env.FILES) return redirect("/admin/files?error=r2");
     const file = form.get("file");
     if (!(file instanceof File) || file.size <= 0 || file.size > 20 * 1024 * 1024) return redirect("/admin/files?error=file");
     const name = file.name || "upload";

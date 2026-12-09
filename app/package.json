@@ -13,6 +13,7 @@
     "preview": "astro preview --host 127.0.0.1 --port 4323",
     "test": "node --test test/*.test.js",
     "migrate:local": "wrangler d1 migrations apply soulnine-app --local",
+    "deploy": "wrangler d1 migrations apply soulnine-app --remote && wrangler deploy",
     "types": "wrangler types"
   },
   "dependencies": {
