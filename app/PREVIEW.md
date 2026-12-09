@@ -9,6 +9,7 @@ Do this in the Cloudflare dashboard. No terminal, no card, no Paystack, and no e
    - Root directory: `app`
    - Build command: `npm run build`
    - Deploy command: `npm run deploy`
+   - Preview command: `npx wrangler preview`
 3. **Secrets** (Settings → Variables and secrets). Add each of these as a secret. The value is the character `1`:
    - `PREVIEW` = `1`
    - `ALLOW_SIMULATED_PAYMENTS` = `1`
