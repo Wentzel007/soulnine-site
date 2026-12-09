@@ -6,7 +6,9 @@
 # so Cloudflare would publish the dist folder as static assets only and then
 # refuse variables. `npm run deploy` uses the config Astro writes to
 # dist/server/wrangler.json, which has the script, the asset directory, and D1.
-name = "soulnine-app"
+# The name below must match the Worker in the dashboard. The connected Worker
+# is soulnine-site. A different name makes the Git deploy fail.
+name = "soulnine-site"
 compatibility_date = "2026-11-30"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
