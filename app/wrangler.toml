@@ -14,7 +14,7 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "soulnine-app"
 # Replace this placeholder with the real D1 database id before the first deploy.
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "a8d7f9a8-f6df-4bfc-ac01-a5b7aaf980c3"
 migrations_dir = "migrations"
 
 # R2 is left out so a preview can deploy on the Workers free plan with no card.
