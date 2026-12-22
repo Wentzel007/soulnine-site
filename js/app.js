@@ -103,6 +103,7 @@ function renderResult() {
   const pct = cfg.typeShare && cfg.typeShare.enabled ? cfg.typeShare.percentByType[r.core] : null;
   $("r-share").hidden = pct == null;
   if (pct != null) $("r-share").textContent = `${pct}% of people who took the test share your light.`;
+  setupLightCodes();
   const mix = $("r-mix"); mix.innerHTML = "";
   [1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => r.percent[b] - r.percent[a]).forEach(t => {
     const li = document.createElement("li");
@@ -176,6 +177,58 @@ async function shareLink(compare) {
     try { await navigator.share({ title: "Soul Nine", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
   }
   toast((await copy(url)) ? "Link copied." : url);
+}
+
+// ---------- Light Codes share reward (switch off in site.config.js) ----------
+let lightCodesReady = false;
+async function setupLightCodes() {
+  const box = $("light-codes");
+  if (lightCodesReady || !box || !cfg.lightCodes || cfg.lightCodes.enabled === false) return;
+  lightCodesReady = true;
+  let endpoint = cfg.lightCodes.endpoint;
+  const override = new URLSearchParams(location.search).get("lightcodes");
+  if (override && (location.hostname === "localhost" || location.hostname === "127.0.0.1")) endpoint = override;
+  if (!endpoint) return;
+  let info = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(endpoint, { headers: { Accept: "application/json" }, signal: controller.signal });
+    clearTimeout(timer);
+    info = await res.json();
+  } catch (e) { return; }
+  if (!info || !info.enabled) return;
+  if (info.line) $("light-line").textContent = info.line;
+  box.hidden = false;
+  $("light-share").addEventListener("click", async () => {
+    const r = state.result;
+    if (!r) return;
+    const url = shareUrl(r.core, r.wing);
+    const text = `Which light do you think I am? My light is ${TYPES[r.core].name}.`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Soul Nine", text, url }); }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    } else {
+      toast((await copy(url)) ? "Link copied. Paste it where you share." : url);
+    }
+    $("light-form").hidden = false;
+    $("light-email").focus();
+  });
+  $("light-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("light-msg").textContent = "Sending…";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: $("light-email").value.trim(), newsOptIn: $("light-news").checked }),
+      });
+      const body = await res.json().catch(() => ({}));
+      $("light-msg").textContent = body.message || (res.ok ? "Your code is on its way." : "That did not work. Please try again.");
+    } catch (e) {
+      $("light-msg").textContent = "That did not work. Please try again.";
+    }
+  });
 }
 
 // ---------- setup ----------

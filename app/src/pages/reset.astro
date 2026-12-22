@@ -1,0 +1,27 @@
+---
+import Shell from "../components/Shell.astro";
+import Turnstile from "../components/Turnstile.astro";
+import { lookupToken } from "../server/mail.js";
+const token = Astro.url.searchParams.get("token") || "";
+const now = new Date().toISOString();
+const row = await lookupToken(Astro.locals.db, token, "reset", now)
+  || await lookupToken(Astro.locals.db, token, "set_password", now);
+---
+<Shell title="Choose a password · Soul Nine" noindex>
+  <p class="eyebrow">Members</p>
+  <h1>Choose a password</h1>
+  {row ? (
+    <form method="post" action="/act/reset" class="card">
+      <input type="hidden" name="token" value={token}>
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password">
+      <label for="again">Type it again</label>
+      <input id="again" name="again" type="password" required minlength="10" autocomplete="new-password">
+      <p class="fine">At least 10 characters.</p>
+      <Turnstile />
+      <div class="actions"><button class="btn primary" type="submit">Save password</button></div>
+    </form>
+  ) : (
+    <p>That link has expired. <a href="/forgot">Ask for a new one</a>.</p>
+  )}
+</Shell>

@@ -1,0 +1,48 @@
+---
+import Shell from "../../components/Shell.astro";
+import { bytesLabel } from "../../lib/format.js";
+import { parseData } from "../../server/access.js";
+
+const db = Astro.locals.db;
+const now = new Date().toISOString();
+const blocks = await db.all(
+  `SELECT b.data, l.title AS lesson_title, c.id AS course_id
+   FROM blocks b
+   JOIN lessons l ON l.id = b.lesson_id
+   JOIN courses c ON c.id = l.course_id
+   WHERE b.type = 'file' AND l.status = 'published' AND c.status = 'published'`,
+);
+const owned = await db.all(
+  `SELECT i.item_id FROM entitlements e
+   JOIN product_items i ON i.product_id = e.product_id AND i.item_type = 'course'
+   WHERE e.user_id = ? AND e.revoked_at IS NULL AND (e.expires_at IS NULL OR e.expires_at > ?)`,
+  Astro.locals.user.id, now,
+);
+const courseIds = new Set(owned.map((row) => row.item_id));
+const files = Object.fromEntries((await db.all("SELECT * FROM files")).map((file) => [file.id, file]));
+const rows = blocks
+  .filter((block) => courseIds.has(block.course_id))
+  .map((block) => ({ ...block, data: parseData(block.data), file: files[parseData(block.data).fileId] }));
+const csrf = Astro.locals.session.csrf_token;
+---
+<Shell title="Downloads · Soul Nine" active="downloads" noindex>
+  <p class="eyebrow">Your files</p>
+  <h1>Downloads</h1>
+  {rows.length === 0 && <p>Nothing to download yet.</p>}
+  <div class="stack">
+    {rows.map((row) => (
+      <article class="card">
+        <h2>{row.data.label || row.lesson_title}</h2>
+        {row.file?.ready ? (
+          <form method="post" action="/act/member">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="download">
+            <input type="hidden" name="file" value={row.file.id}>
+            <p class="fine">{bytesLabel(row.file.bytes)}</p>
+            <button class="btn primary" type="submit">Download</button>
+          </form>
+        ) : <p>Coming soon.</p>}
+      </article>
+    ))}
+  </div>
+</Shell>

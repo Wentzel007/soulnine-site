@@ -38,4 +38,12 @@ export default {
     cloudflareToken: "",
     plausibleDomain: "",
   },
+
+  // Light Codes share reward on the result page. Set enabled to false to hide the
+  // button, the email step and the request to app.soulnine.app. The quiz itself
+  // does not change. endpoint is the members app that emails the code.
+  lightCodes: {
+    enabled: true,
+    endpoint: "https://app.soulnine.app/api/share-reward",
+  },
 };

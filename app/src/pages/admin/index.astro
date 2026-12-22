@@ -1,0 +1,17 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+const db = Astro.locals.db;
+const members = await db.first("SELECT COUNT(*) AS n FROM users WHERE role = 'member' AND deleted_at IS NULL");
+const paid = await db.first("SELECT COUNT(*) AS n, COALESCE(SUM(amount_zar_cents), 0) AS cents FROM purchases WHERE status = 'paid'");
+const codes = await db.first("SELECT COUNT(*) AS n FROM codes WHERE status = 'active'");
+---
+<AdminShell title="Admin · Soul Nine" active="dash">
+  <p class="eyebrow">Admin</p>
+  <h1>Overview</h1>
+  <div class="grid-2">
+    <article class="card"><h2>{members?.n || 0}</h2><p>Members</p></article>
+    <article class="card"><h2>{paid?.n || 0}</h2><p>Paid purchases</p></article>
+    <article class="card"><h2>{codes?.n || 0}</h2><p>Active codes</p></article>
+  </div>
+  <p><a class="btn" href="/admin/courses">Build a course</a></p>
+</AdminShell>

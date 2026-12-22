@@ -1,0 +1,70 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+import { whenSA, zar } from "../../../lib/format.js";
+import { TYPES } from "../../../data/types.js";
+const member = await Astro.locals.db.first("SELECT * FROM users WHERE id = ?", Astro.params.id);
+if (!member) return Astro.redirect("/admin/members");
+const db = Astro.locals.db;
+const entitlements = await db.all(
+  `SELECT e.*, p.name FROM entitlements e JOIN products p ON p.id = e.product_id WHERE e.user_id = ? ORDER BY e.granted_at DESC`,
+  member.id,
+);
+const purchases = await db.all("SELECT * FROM purchases WHERE user_id = ? OR email = ? ORDER BY created_at DESC", member.id, member.email);
+const attempts = await db.all("SELECT * FROM test_attempts WHERE user_id = ? ORDER BY started_at DESC", member.id);
+const results = await db.all("SELECT * FROM test_results WHERE user_id = ? ORDER BY created_at DESC", member.id);
+const products = await db.all("SELECT id, name FROM products ORDER BY name");
+const csrf = Astro.locals.session.csrf_token;
+---
+<AdminShell title={`${member.email} · Soul Nine`} active="members">
+  <h1>{member.name || member.email}</h1>
+  <p>{member.email}</p>
+  <p class="fine">Joined {whenSA(member.created_at)}. Last sign-in {member.last_sign_in_at ? whenSA(member.last_sign_in_at, true) : "never"}.</p>
+  <h2>Access</h2>
+  {entitlements.map((row) => (
+    <article class="card">
+      <h3>{row.name}</h3>
+      <p>{row.source}{row.revoked_at ? " · removed" : ""}{row.expires_at ? ` · until ${whenSA(row.expires_at)}` : ""}</p>
+      <p class="fine">Tests allowed: {row.attempts_allowed}. First finished: {row.first_completed_at ? whenSA(row.first_completed_at) : "not yet"}. Retake from: {row.retake_available_at ? whenSA(row.retake_available_at) : "n/a"}.</p>
+      {!row.revoked_at && (
+        <div class="actions">
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="reset-allowance">
+            <input type="hidden" name="entitlement" value={row.id}>
+            <button class="btn small" type="submit">Reset test allowance</button>
+          </form>
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="revoke">
+            <input type="hidden" name="entitlement" value={row.id}>
+            <button class="btn small danger" type="submit">Remove access</button>
+          </form>
+        </div>
+      )}
+    </article>
+  ))}
+  <h2>Tests</h2>
+  {attempts.map((attempt) => <p>{attempt.kind} · {attempt.status} · started {whenSA(attempt.started_at, true)}</p>)}
+  {results.map((result) => <p>Result: {TYPES[result.core_type]?.name} · {whenSA(result.created_at)}</p>)}
+  <h2>Purchases</h2>
+  {purchases.map((purchase) => <p>{purchase.status} · {zar(purchase.amount_zar_cents)} · {whenSA(purchase.created_at)}</p>)}
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="resend">
+    <input type="hidden" name="user" value={member.id}>
+    <button class="btn" type="submit">Resend the welcome email</button>
+  </form>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="grant">
+    <input type="hidden" name="email" value={member.email}>
+    <h2>Grant a product</h2>
+    <label for="product">Product</label>
+    <select id="product" name="product">{products.map((product) => <option value={product.id}>{product.name}</option>)}</select>
+    <label for="note">Reason</label>
+    <input id="note" name="note" placeholder="Gift, tester, or a problem">
+    <label for="expires">Optional end date</label>
+    <input id="expires" name="expires" type="date">
+    <button class="btn primary" type="submit">Grant access</button>
+  </form>
+</AdminShell>

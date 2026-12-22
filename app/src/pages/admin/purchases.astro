@@ -1,0 +1,39 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+import { whenSA, zar } from "../../lib/format.js";
+const purchases = await Astro.locals.db.all(
+  "SELECT * FROM purchases ORDER BY created_at DESC LIMIT 100",
+);
+const csrf = Astro.locals.session.csrf_token;
+---
+<AdminShell title="Purchases · Soul Nine" active="purchases">
+  <h1>Purchases</h1>
+  <div class="stack">
+    {purchases.map((purchase) => (
+      <article class="card">
+        <h2>{purchase.email}</h2>
+        <p>{purchase.status} · {zar(purchase.amount_zar_cents)} of {zar(purchase.list_price_zar_cents)}</p>
+        <p class="fine">{whenSA(purchase.created_at, true)} · {purchase.paystack_reference}</p>
+        {purchase.problem && <p class="fine">Note: {purchase.problem}</p>}
+        <div class="actions">
+          {purchase.status === "pending" && (
+            <form method="post" action="/act/admin">
+              <input type="hidden" name="csrf" value={csrf}>
+              <input type="hidden" name="action" value="recheck">
+              <input type="hidden" name="purchase" value={purchase.id}>
+              <button class="btn small" type="submit">Re-check this payment</button>
+            </form>
+          )}
+          {purchase.status === "paid" && (
+            <form method="post" action="/act/admin">
+              <input type="hidden" name="csrf" value={csrf}>
+              <input type="hidden" name="action" value="refund">
+              <input type="hidden" name="purchase" value={purchase.id}>
+              <button class="btn small danger" type="submit">Mark refunded</button>
+            </form>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</AdminShell>

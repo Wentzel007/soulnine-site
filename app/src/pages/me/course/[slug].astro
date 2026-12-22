@@ -1,0 +1,43 @@
+---
+import Shell from "../../../components/Shell.astro";
+import { ownsCourse } from "../../../server/access.js";
+
+const db = Astro.locals.db;
+const course = await db.first("SELECT * FROM courses WHERE slug = ?", Astro.params.slug);
+const now = new Date().toISOString();
+const admin = Astro.locals.user?.role === "admin" && Astro.locals.session?.admin_verified_at;
+if (!course || (course.status !== "published" && !admin)) return Astro.redirect("/me");
+const allowed = admin || await ownsCourse(db, Astro.locals.user.id, course.id, now);
+if (!allowed) return Astro.redirect("/me?error=forbidden");
+const fresh = await db.first("SELECT christian_consent_at FROM users WHERE id = ?", Astro.locals.user.id);
+const needsConsent = course.consent === "religious" && !fresh?.christian_consent_at;
+const lessons = await db.all(
+  "SELECT * FROM lessons WHERE course_id = ? AND (status = 'published' OR ? = 1) ORDER BY position",
+  course.id, admin ? 1 : 0,
+);
+const csrf = Astro.locals.session.csrf_token;
+---
+<Shell title={`${course.title} · Soul Nine`} active="home" noindex>
+  <p class="eyebrow">Course</p>
+  <h1>{course.title}</h1>
+  <p>{course.summary}</p>
+  {needsConsent ? (
+    <form method="post" action="/act/member" class="card">
+      <input type="hidden" name="csrf" value={csrf}>
+      <input type="hidden" name="action" value="consent">
+      <p>The Christian path includes religious material. This can reveal a religious belief, which is special personal information. We will not use this choice for marketing or for emails about your light.</p>
+      <label class="check"><input type="checkbox" name="agree" value="yes"> I want to open the Christian path</label>
+      <button class="btn primary" type="submit">Open it</button>
+    </form>
+  ) : (
+    <div class="stack">
+      {lessons.map((lesson, index) => (
+        <a class="card" href={`/me/lesson/${lesson.id}`}>
+          <p class="eyebrow">Lesson {index + 1}</p>
+          <h2>{lesson.title}</h2>
+        </a>
+      ))}
+      {lessons.length === 0 && <p>Lessons will appear here.</p>}
+    </div>
+  )}
+</Shell>

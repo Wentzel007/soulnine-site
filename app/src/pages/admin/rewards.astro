@@ -1,0 +1,30 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+const rules = await Astro.locals.db.all("SELECT * FROM reward_rules ORDER BY reward_key");
+const csrf = Astro.locals.session.csrf_token;
+const labels = { share_r40: "Free-test share reward", gift_r50: "Gift codes" };
+---
+<AdminShell title="Reward settings · Soul Nine" active="rewards">
+  <h1>Reward settings</h1>
+  <p>Each reward has its own switch. Turning one off stops new codes. Codes already sent keep working until they expire.</p>
+  {rules.map((rule) => (
+    <form method="post" action="/act/admin" class="card">
+      <input type="hidden" name="csrf" value={csrf}>
+      <input type="hidden" name="action" value="save-reward">
+      <input type="hidden" name="reward_key" value={rule.reward_key}>
+      <h2>{labels[rule.reward_key] || rule.reward_key}</h2>
+      <label class="check"><input type="checkbox" name="enabled" checked={Boolean(rule.enabled)}> On</label>
+      <label for={`amount-${rule.id}`}>Amount in rand</label>
+      <input id={`amount-${rule.id}`} name="amount" value={String(rule.discount_value / 100)}>
+      {rule.reward_key === "gift_r50" && (
+        <>
+          <label for="slots">Number of slots</label>
+          <input id="slots" name="slots" type="number" min="1" max="20" value={rule.gift_slots}>
+        </>
+      )}
+      <label for={`days-${rule.id}`}>Days until expiry</label>
+      <input id={`days-${rule.id}`} name="days" type="number" min="1" max="365" value={rule.validity_days}>
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+  ))}
+</AdminShell>

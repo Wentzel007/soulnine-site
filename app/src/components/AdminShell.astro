@@ -1,0 +1,21 @@
+---
+import Shell from "./Shell.astro";
+const { title = "Admin · Soul Nine", active = "" } = Astro.props;
+const links = [
+  ["dash", "/admin", "Overview"],
+  ["courses", "/admin/courses", "Courses"],
+  ["products", "/admin/products", "Products"],
+  ["members", "/admin/members", "Members"],
+  ["purchases", "/admin/purchases", "Purchases"],
+  ["codes", "/admin/codes", "Codes"],
+  ["rewards", "/admin/rewards", "Rewards"],
+  ["report", "/admin/report", "Report"],
+  ["files", "/admin/files", "Files"],
+];
+---
+<Shell title={title} wide noindex hideMember>
+  <nav slot="subnav" class="nav" aria-label="Admin">
+    {links.map(([id, href, label]) => <a href={href} aria-current={active === id ? "page" : undefined}>{label}</a>)}
+  </nav>
+  <slot />
+</Shell>
