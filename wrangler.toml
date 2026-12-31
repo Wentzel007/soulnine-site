@@ -5,9 +5,10 @@ name = "personality-test"
 compatibility_date = "2026-11-30"
 
 # Static files only. There is no Worker script. `npm run build` writes the
-# quiz to ./dist, the press kit to ./dist/press, and player support to
-# ./dist/support. The quiz `_headers` file
-# is copied into ./dist so cache and security headers still apply.
+# quiz to ./dist, the press kit to ./dist/press, player support to
+# ./dist/support, and the policy pages to ./dist/terms, ./dist/refunds
+# and ./dist/privacy. The quiz `_headers` file is copied into ./dist so
+# cache and security headers still apply.
 [assets]
 directory = "./dist"
 html_handling = "auto-trailing-slash"
