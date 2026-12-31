@@ -1,0 +1,30 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+const courses = await Astro.locals.db.all("SELECT * FROM courses ORDER BY title");
+const csrf = Astro.locals.session.csrf_token;
+---
+<AdminShell title="Courses · Soul Nine" active="courses">
+  <h1>Courses</h1>
+  <div class="stack">
+    {courses.map((course) => (
+      <a class="card" href={`/admin/courses/${course.id}`}>
+        <h2>{course.title}</h2>
+        <p>{course.status} · /{course.slug}</p>
+      </a>
+    ))}
+  </div>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="save-course">
+    <h2>New course</h2>
+    <label for="title">Title</label>
+    <input id="title" name="title" required>
+    <label for="summary">Summary</label>
+    <textarea id="summary" name="summary"></textarea>
+    <label for="status">Status</label>
+    <select id="status" name="status"><option value="draft">Draft</option><option value="published">Published</option></select>
+    <label for="consent">Extra consent</label>
+    <select id="consent" name="consent"><option value="">None</option><option value="religious">Religious belief</option></select>
+    <button class="btn primary" type="submit">Create course</button>
+  </form>
+</AdminShell>

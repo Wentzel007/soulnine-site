@@ -1,0 +1,89 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+import { whenSA, zar } from "../../lib/format.js";
+const db = Astro.locals.db;
+const batch = Astro.url.searchParams.get("batch") || "";
+const codes = batch
+  ? await db.all("SELECT * FROM codes WHERE batch_id = ? ORDER BY created_at DESC", batch)
+  : await db.all("SELECT * FROM codes ORDER BY created_at DESC LIMIT 80");
+const products = await db.all("SELECT id, name FROM products ORDER BY name");
+const csrf = Astro.locals.session.csrf_token;
+function valueOf(code) {
+  if (code.kind === "free") return "Free";
+  if (code.value_percent) return `${code.value_percent}%`;
+  if (code.value_zar_cents) return zar(code.value_zar_cents);
+  return "";
+}
+---
+<AdminShell title="Light Codes · Soul Nine" active="codes">
+  <h1>Light Codes</h1>
+  <p>Your own codes stand alone. They do not stack with the share code or a gift code. Reward codes are made by the site, not on this form.</p>
+  {batch && <p><a href={`/api/admin/codes.csv?batch=${batch}`}>Download this batch</a></p>}
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="create-code">
+    <h2>Create a code</h2>
+    <label for="code">Code text, or leave blank to generate one</label>
+    <input id="code" name="code" autocapitalize="characters">
+    <label for="kind">Type</label>
+    <select id="kind" name="kind">
+      <option value="percent">Percentage</option>
+      <option value="fixed">Fixed rand amount</option>
+      <option value="free">Free access</option>
+      <option value="group">Group code</option>
+    </select>
+    <label for="amount_type">Amount is</label>
+    <select id="amount_type" name="amount_type">
+      <option value="percent">A percent</option>
+      <option value="rand">Rand</option>
+    </select>
+    <label for="amount">Amount</label>
+    <input id="amount" name="amount" inputmode="decimal">
+    <label for="max_uses">Max uses, blank for unlimited</label>
+    <input id="max_uses" name="max_uses" inputmode="numeric">
+    <label for="expires">Expiry, optional</label>
+    <input id="expires" name="expires" type="date">
+    <label for="product">Product, or any</label>
+    <select id="product" name="product">
+      <option value="">Any product</option>
+      {products.map((product) => <option value={product.id}>{product.name}</option>)}
+    </select>
+    <label for="notes">Notes</label>
+    <input id="notes" name="notes">
+    <button class="btn primary" type="submit">Save code</button>
+  </form>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="bulk-codes">
+    <h2>Bulk generate</h2>
+    <label for="count">How many</label>
+    <input id="count" name="count" type="number" min="1" max="100" value="10">
+    <label for="bkind">Type</label>
+    <select id="bkind" name="kind"><option value="free">Free access</option><option value="percent">Percentage</option><option value="fixed">Fixed rand</option><option value="group">Group</option></select>
+    <input type="hidden" name="amount_type" value="percent">
+    <label for="bamount">Percent, if needed</label>
+    <input id="bamount" name="amount" value="100">
+    <label for="buses">Max uses each</label>
+    <input id="buses" name="max_uses" value="1">
+    <label for="bnotes">Notes</label>
+    <input id="bnotes" name="notes" placeholder="Ministers, March">
+    <button class="btn" type="submit">Generate</button>
+  </form>
+  <div class="stack">
+    {codes.map((code) => (
+      <article class="card">
+        <h2>{code.code}</h2>
+        <p>{code.kind} · {valueOf(code)} · {code.uses_count}/{code.max_uses ?? "unlimited"} · {code.status}</p>
+        <p class="fine">{code.expires_at ? `Expires ${whenSA(code.expires_at)}` : "No expiry"} · {code.notes || ""}</p>
+        {code.status === "active" && !String(code.kind).startsWith("reward_") && (
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="deactivate-code">
+            <input type="hidden" name="code_id" value={code.id}>
+            <button class="btn small danger" type="submit">Deactivate</button>
+          </form>
+        )}
+      </article>
+    ))}
+  </div>
+</AdminShell>

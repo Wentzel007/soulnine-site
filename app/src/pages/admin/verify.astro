@@ -1,0 +1,26 @@
+---
+import Shell from "../../components/Shell.astro";
+const session = Astro.locals.session;
+if (!session || session.user.role !== "admin") return Astro.redirect("/login?next=/admin");
+if (session.admin_verified_at) return Astro.redirect("/admin");
+let devCode = "";
+if (String(Astro.locals.env.ALLOW_DEV_EMAIL_CODES || "") === "1") {
+  const mail = await Astro.locals.db.first(
+    "SELECT body FROM email_log WHERE to_email = ? AND subject = 'Your Soul Nine admin code' ORDER BY created_at DESC LIMIT 1",
+    session.user.email,
+  );
+  devCode = mail?.body?.match(/\b(\d{6})\b/)?.[1] || "";
+}
+---
+<Shell title="Admin check · Soul Nine" noindex hideMember>
+  <p class="eyebrow">Admin</p>
+  <h1>Enter the code from your email</h1>
+  <p>We sent a 6-digit code. It works for 10 minutes.</p>
+  {devCode && <p class="card">Local email is not connected. Your code is {devCode}.</p>}
+  <form method="post" action="/act/verify" class="card">
+    <input type="hidden" name="csrf" value={session.csrf_token}>
+    <label for="code">Code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+    <button class="btn primary" type="submit">Continue</button>
+  </form>
+</Shell>

@@ -1,0 +1,133 @@
+// Short type facts taken from the live free quiz. The long report and the
+// 72 statements are separate files and are marked DRAFT.
+export const NEIGHBOURS = {
+  1: [9, 2],
+  2: [1, 3],
+  3: [2, 4],
+  4: [3, 5],
+  5: [4, 6],
+  6: [5, 7],
+  7: [6, 8],
+  8: [7, 9],
+  9: [8, 1],
+};
+
+export const TYPES = {
+  1: {
+    name: "The Sundial",
+    tagline: "Keeps true time when everything else drifts.",
+    wing: "a principled edge",
+    color: "#f2d9a0",
+    core: [
+      "You notice what could be better, and quietly make it so.",
+      "Your word holds. People trust your yes because you mean it.",
+      "You bring fairness into rooms that forgot it.",
+    ],
+    shadow: "Sometimes the voice asking for better forgets to say enough.",
+    growth: "On your path through the Nine Thresholds, the Sundial learns that light falls kindly on unfinished things too.",
+  },
+  2: {
+    name: "The Harbor",
+    tagline: "Where everyone finds their way home.",
+    wing: "a warm heart",
+    color: "#f5b9a8",
+    core: [
+      "You sense what people need before they say it.",
+      "Your warmth turns strangers into friends.",
+      "People leave time with you feeling more like themselves.",
+    ],
+    shadow: "You give so freely that you can forget to ask for anything back.",
+    growth: "On your path through the Nine Thresholds, the Harbor discovers it can be a place where your own ship rests too.",
+  },
+  3: {
+    name: "The Summit",
+    tagline: "Rises toward the light, and lifts others with it.",
+    wing: "a spark of drive",
+    color: "#ffd27a",
+    core: [
+      "You turn ideas into results while others are still talking.",
+      "You make hard things look graceful.",
+      "Your belief in what is possible is contagious.",
+    ],
+    shadow: "You can get so focused on the climb that you forget to enjoy the view.",
+    growth: "On your path through the Nine Thresholds, the Summit learns it is worth just as much at rest as at the peak.",
+  },
+  4: {
+    name: "The Nightbloom",
+    tagline: "Beauty that opens in the deep hours.",
+    wing: "a poet's depth",
+    color: "#c9a8f0",
+    core: [
+      "You feel things fully, and that makes you deeply real.",
+      "You see beauty where others see something ordinary.",
+      "You give people permission to be honest about how they feel.",
+    ],
+    shadow: "You can long so much for what is missing that you overlook what is already blooming.",
+    growth: "On your path through the Nine Thresholds, the Nightbloom finds that ordinary daylight holds wonders too.",
+  },
+  5: {
+    name: "The Starglass",
+    tagline: "Sees what everyone else walks past.",
+    wing: "a quiet clarity",
+    color: "#9fd8ff",
+    core: [
+      "Your mind finds patterns others miss.",
+      "You stay calm and clear when things get complicated.",
+      "When you share what you know, it changes how people see.",
+    ],
+    shadow: "You may watch from a distance a little longer than you need to.",
+    growth: "On your path through the Nine Thresholds, the Starglass learns that some things can only be understood by stepping in.",
+  },
+  6: {
+    name: "The Lighthouse",
+    tagline: "Steady light through every storm.",
+    wing: "a loyal steadiness",
+    color: "#bfe8e0",
+    core: [
+      "You are the one people call when it matters.",
+      "You see trouble early, so others can sail safely.",
+      "Your loyalty is the kind people remember for life.",
+    ],
+    shadow: "You can keep watch for storms long after the sky has cleared.",
+    growth: "On your path through the Nine Thresholds, the Lighthouse learns to trust its own light.",
+  },
+  7: {
+    name: "The Skylark",
+    tagline: "Finds open sky in every room.",
+    wing: "a playful lightness",
+    color: "#ffe9a8",
+    core: [
+      "You bring energy that makes ordinary days feel like adventures.",
+      "Your mind leaps to possibilities others have not imagined.",
+      "You find a way to lift the mood, even when it is heavy.",
+    ],
+    shadow: "You may fly toward the next bright thing before this one has finished speaking.",
+    growth: "On your path through the Nine Thresholds, the Skylark discovers how much joy lives in staying.",
+  },
+  8: {
+    name: "The Monolith",
+    tagline: "Stands firm so others can lean.",
+    wing: "a fearless backbone",
+    color: "#ffb38a",
+    core: [
+      "You say what others are afraid to say.",
+      "You protect the people you care about, fiercely.",
+      "When things fall apart, you are the one who holds the line.",
+    ],
+    shadow: "Your strength can hide how much you actually care.",
+    growth: "On your path through the Nine Thresholds, the Monolith learns that softness is a kind of strength too.",
+  },
+  9: {
+    name: "The Still Water",
+    tagline: "Peace that makes room for everyone.",
+    wing: "a calming presence",
+    color: "#a8e6f0",
+    core: [
+      "You make people feel calm just by being there.",
+      "You see every side, and help others see them too.",
+      "You bring people together without needing the spotlight.",
+    ],
+    shadow: "In keeping the peace, your own voice can go a little quiet.",
+    growth: "On your path through the Nine Thresholds, the Still Water finds that its own current matters.",
+  },
+};

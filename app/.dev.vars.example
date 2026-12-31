@@ -1,0 +1,35 @@
+# Copy this file to .dev.vars for local development.
+# Do not put real secret keys in git. On Cloudflare, set the same names
+# with `wrangler secret put`, except APP_URL, PUBLIC_SITE_URL and EMAIL_FROM,
+# which already live in wrangler.toml.
+
+# Local only. The live site uses the values in wrangler.toml.
+APP_URL=http://127.0.0.1:4323
+PUBLIC_SITE_URL=http://127.0.0.1:8080
+
+# First admin. Created once, the first time the app runs, if no admin exists yet.
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=replace-with-a-long-password
+
+# Paystack test keys. Leave blank until you have them.
+# A real test key starts with sk_test_ and pk_test_. Live keys are swapped in at launch.
+PAYSTACK_SECRET_KEY=
+PAYSTACK_PUBLIC_KEY=
+
+# Resend. A real key starts with re_
+RESEND_API_KEY=
+EMAIL_FROM=Soul Nine <hello@soulnine.app>
+
+# Optional. Leave blank and the forms work without the checkbox widget.
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Local helpers. Leave both blank on the live worker.
+# ALLOW_SIMULATED_PAYMENTS=1 lets checkout succeed when Paystack keys are still empty.
+# ALLOW_DEV_EMAIL_CODES=1 shows password links and the admin code on the page.
+ALLOW_SIMULATED_PAYMENTS=
+ALLOW_DEV_EMAIL_CODES=
+
+# Only for local screenshots and trying the members area. Leave blank live.
+FIXTURE_EMAIL=
+FIXTURE_PASSWORD=

@@ -91,6 +91,23 @@
     </div>
     <p id="toast" class="toast" role="status" aria-live="polite"></p>
 
+    <!-- Light Codes share reward. Hidden unless site.config.js lightCodes.enabled is true
+         and the members app says the reward is on. Remove this block to drop the hook. -->
+    <div id="light-codes" class="cta-box" hidden>
+      <p id="light-line" class="growth">Share this and get R40 off the full test.</p>
+      <p class="meta">Thank you for sharing Soul Nine with your friends.</p>
+      <button id="light-share" class="btn primary" type="button">Share your light</button>
+      <form id="light-form" hidden>
+        <p>We'll email your code.</p>
+        <label class="light-label" for="light-email">Your email</label>
+        <input id="light-email" type="email" required autocomplete="email">
+        <label class="light-news" for="light-news"><input id="light-news" type="checkbox"> Also send me news from Soul Nine</label>
+        <button class="btn primary" type="submit">Email my code</button>
+        <p id="light-msg" class="meta" role="status"></p>
+      </form>
+      <p class="fine">Soul Nine is a personal discovery tool, not a psychological assessment or diagnosis.</p>
+    </div>
+
     <details class="mix">
       <summary>How your answers spread across all nine</summary>
       <ul id="r-mix"></ul>

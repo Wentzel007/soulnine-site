@@ -1,0 +1,79 @@
+---
+import AdminShell from "../../../components/AdminShell.astro";
+const course = await Astro.locals.db.first("SELECT * FROM courses WHERE id = ?", Astro.params.id);
+if (!course) return Astro.redirect("/admin/courses");
+const lessons = await Astro.locals.db.all("SELECT * FROM lessons WHERE course_id = ? ORDER BY position, id", course.id);
+const csrf = Astro.locals.session.csrf_token;
+---
+<AdminShell title={`${course.title} · Soul Nine`} active="courses">
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="save-course">
+    <input type="hidden" name="id" value={course.id}>
+    <label for="title">Title</label>
+    <input id="title" name="title" value={course.title} required>
+    <label for="slug">Address</label>
+    <input id="slug" name="slug" value={course.slug} required>
+    <label for="summary">Summary</label>
+    <textarea id="summary" name="summary">{course.summary}</textarea>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="draft" selected={course.status === "draft"}>Draft</option>
+      <option value="published" selected={course.status === "published"}>Published</option>
+    </select>
+    <label for="consent">Extra consent</label>
+    <select id="consent" name="consent">
+      <option value="" selected={!course.consent}>None</option>
+      <option value="religious" selected={course.consent === "religious"}>Religious belief</option>
+    </select>
+    <button class="btn primary" type="submit">Save course</button>
+  </form>
+  <h2>Lessons</h2>
+  <div class="stack">
+    {lessons.map((lesson, index) => (
+      <article class="card">
+        <h3>{lesson.title}</h3>
+        <p class="fine">{lesson.status}</p>
+        <div class="actions">
+          <a class="btn small" href={`/admin/lessons/${lesson.id}`}>Edit blocks</a>
+          <a class="btn small" href={`/me/lesson/${lesson.id}?preview=1`}>Preview</a>
+          {index > 0 && (
+            <form method="post" action="/act/admin">
+              <input type="hidden" name="csrf" value={csrf}>
+              <input type="hidden" name="action" value="move-lesson">
+              <input type="hidden" name="course" value={course.id}>
+              <input type="hidden" name="lesson" value={lesson.id}>
+              <input type="hidden" name="direction" value="up">
+              <button class="btn small" type="submit">Up</button>
+            </form>
+          )}
+          {index < lessons.length - 1 && (
+            <form method="post" action="/act/admin">
+              <input type="hidden" name="csrf" value={csrf}>
+              <input type="hidden" name="action" value="move-lesson">
+              <input type="hidden" name="course" value={course.id}>
+              <input type="hidden" name="lesson" value={lesson.id}>
+              <input type="hidden" name="direction" value="down">
+              <button class="btn small" type="submit">Down</button>
+            </form>
+          )}
+          <form method="post" action="/act/admin">
+            <input type="hidden" name="csrf" value={csrf}>
+            <input type="hidden" name="action" value="delete-lesson">
+            <input type="hidden" name="course" value={course.id}>
+            <input type="hidden" name="lesson" value={lesson.id}>
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </article>
+    ))}
+  </div>
+  <form method="post" action="/act/admin" class="card">
+    <input type="hidden" name="csrf" value={csrf}>
+    <input type="hidden" name="action" value="add-lesson">
+    <input type="hidden" name="course" value={course.id}>
+    <label for="lesson-title">New lesson</label>
+    <input id="lesson-title" name="title" required>
+    <button class="btn" type="submit">Add lesson</button>
+  </form>
+</AdminShell>

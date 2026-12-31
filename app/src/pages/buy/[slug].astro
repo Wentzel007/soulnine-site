@@ -1,0 +1,48 @@
+---
+import Shell from "../../components/Shell.astro";
+import Turnstile from "../../components/Turnstile.astro";
+import { DISCLAIMER } from "../../data/disclaimer.js";
+import { zar } from "../../lib/format.js";
+import { normaliseCode, quote } from "../../lib/pricing.js";
+
+const { slug } = Astro.params;
+const product = await Astro.locals.db.first("SELECT * FROM products WHERE slug = ?", slug);
+if (!product || (product.status !== "live" && Astro.locals.user?.role !== "admin")) {
+  return new Response("Page not found", { status: 404 });
+}
+const email = Astro.locals.user?.email || Astro.url.searchParams.get("email") || "";
+const code = normaliseCode(Astro.url.searchParams.get("code"));
+const code2 = normaliseCode(Astro.url.searchParams.get("code2"));
+const now = new Date().toISOString();
+const rows = [];
+for (const text of [code, code2].filter(Boolean)) {
+  const row = await Astro.locals.db.first("SELECT * FROM codes WHERE code = ?", text);
+  if (row) rows.push(row);
+}
+const priced = quote(product.price_zar_cents, rows, { productId: product.id, now });
+const showPrice = priced.ok ? priced : { chargeCents: product.price_zar_cents, discountCents: 0, listPriceCents: product.price_zar_cents };
+---
+<Shell title={`Buy ${product.name} · Soul Nine`} description="Pay for the Soul Nine Journey.">
+  <p class="eyebrow">Checkout</p>
+  <h1>{product.name}</h1>
+  <p>{product.summary}</p>
+  <p class="price">{zar(showPrice.chargeCents)} <span>{product.usd_label}</span></p>
+  {showPrice.discountCents > 0 && <p class="meta">List price {zar(showPrice.listPriceCents)}. Codes take off {zar(showPrice.discountCents)}.</p>}
+  <p class="fine">{DISCLAIMER}</p>
+  <form method="post" action="/act/checkout" class="card">
+    <input type="hidden" name="slug" value={product.slug}>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" value={email} readonly={Boolean(Astro.locals.user)}>
+    <label for="code">Code, if you have one</label>
+    <input id="code" name="code" value={code} autocapitalize="characters" autocomplete="off">
+    <label for="code2">Second code, optional</label>
+    <input id="code2" name="code2" value={code2} autocapitalize="characters" autocomplete="off">
+    <p class="fine">One share code and one gift code can be used together, up to R90 off. Any other code is used on its own.</p>
+    <Turnstile />
+    <div class="actions">
+      <button class="btn ghost" name="intent" value="quote" type="submit">Update price</button>
+      <button class="btn primary" name="intent" value="pay" type="submit">Pay {zar(showPrice.chargeCents)}</button>
+    </div>
+  </form>
+  <p class="fine">One purchase includes the test and one free retake, 30 days after you finish the first one. You will set a password from the email we send.</p>
+</Shell>

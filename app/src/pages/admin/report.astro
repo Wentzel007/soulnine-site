@@ -1,0 +1,68 @@
+---
+import AdminShell from "../../components/AdminShell.astro";
+import { zar } from "../../lib/format.js";
+const db = Astro.locals.db;
+const from = Astro.url.searchParams.get("from") || "";
+const to = Astro.url.searchParams.get("to") || "";
+const where = [];
+const params = [];
+if (from) { where.push("created_at >= ?"); params.push(`${from}T00:00:00.000Z`); }
+if (to) { where.push("created_at <= ?"); params.push(`${to}T23:59:59.000Z`); }
+const filter = where.length ? `WHERE ${where.join(" AND ")}` : "";
+const now = new Date().toISOString();
+const rows = await db.all(
+  `SELECT kind,
+     COUNT(*) AS issued,
+     SUM(CASE WHEN uses_count > 0 THEN 1 ELSE 0 END) AS redeemed,
+     SUM(CASE WHEN uses_count = 0 AND expires_at IS NOT NULL AND expires_at <= ? THEN 1 ELSE 0 END) AS expired_unused
+   FROM codes ${filter}
+   GROUP BY kind`,
+  now, ...params,
+);
+const money = await db.all(
+  `SELECT c.kind, COUNT(DISTINCT p.id) AS purchases, COALESCE(SUM(p.amount_zar_cents), 0) AS revenue
+   FROM redemptions r
+   JOIN codes c ON c.id = r.code_id
+   JOIN purchases p ON p.id = r.purchase_id AND p.status = 'paid'
+   GROUP BY c.kind`,
+);
+const moneyByKind = Object.fromEntries(money.map((row) => [row.kind, row]));
+const buyers = await db.all(
+  `SELECT u.email, COUNT(c.id) AS issued,
+     SUM(CASE WHEN c.uses_count > 0 THEN 1 ELSE 0 END) AS redeemed
+   FROM codes c LEFT JOIN users u ON u.id = c.buyer_user_id
+   WHERE c.kind = 'reward_gift'
+   GROUP BY c.buyer_user_id
+   ORDER BY redeemed DESC LIMIT 30`,
+);
+const names = {
+  reward_share: "Free-test share reward",
+  reward_gift: "Gift codes",
+  percent: "Admin percent",
+  fixed: "Admin fixed",
+  free: "Admin free access",
+  group: "Admin group",
+};
+---
+<AdminShell title="Share report · Soul Nine" active="report">
+  <h1>Share report</h1>
+  <form method="get" class="card">
+    <label for="from">From</label>
+    <input id="from" name="from" type="date" value={from}>
+    <label for="to">To</label>
+    <input id="to" name="to" type="date" value={to}>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <div class="stack">
+    {rows.map((row) => (
+      <article class="card">
+        <h2>{names[row.kind] || row.kind}</h2>
+        <p>Issued {row.issued} · Redeemed {row.redeemed} · Expired unused {row.expired_unused}</p>
+        <p>Purchases {moneyByKind[row.kind]?.purchases || 0} · Revenue {zar(moneyByKind[row.kind]?.revenue || 0)}</p>
+      </article>
+    ))}
+    {rows.length === 0 && <p>No codes in this range yet.</p>}
+  </div>
+  <h2>Gift codes by buyer</h2>
+  {buyers.map((buyer) => <p>{buyer.email || "Unknown"} · issued {buyer.issued} · redeemed {buyer.redeemed}</p>)}
+</AdminShell>
