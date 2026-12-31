@@ -31,7 +31,7 @@
     },
     {
       "question": "How do refunds work?",
-      "answer": "Refunds are handled by Steam. The steps are on [Steam Support](https://help.steampowered.com)."
+      "answer": "Steam handles refunds only for the separate Soul Nine game bought on Steam. The steps are on [Steam Support](https://help.steampowered.com). Direct purchases of the Soul Nine Journey follow the [Refund and Cancellation Policy](/refunds/)."
     },
     {
       "question": "Where can I take the free quiz?",
@@ -43,6 +43,9 @@
   "links": [
     { "label": "Steam store page", "href": "https://store.steampowered.com/app/4060630" },
     { "label": "Free quiz", "href": "https://soulnine.app/" },
-    { "label": "Press", "href": "/press/" }
+    { "label": "Press", "href": "/press/" },
+    { "label": "Terms", "href": "/terms/" },
+    { "label": "Refunds", "href": "/refunds/" },
+    { "label": "Privacy", "href": "/privacy/" }
   ]
 }

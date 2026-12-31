@@ -133,7 +133,8 @@ h2 { font-size: clamp(27px, 7vw, 36px); }
 
 .foot { text-align: center; padding: 20px; color: var(--ink-dim); font-size: 13.5px; max-width: 600px; margin: 0 auto; }
 .foot p { margin: 4px 0; }
-.socials a { color: var(--ink); margin: 0 8px; }
+.socials a, .legal a { color: var(--ink); margin: 0 8px; }
+.legal { margin: 8px 0 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (min-width: 700px) { body { font-size: 18px; } .screen { padding-top: 7vh; } }
